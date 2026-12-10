@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\RoleController;
 
 // Public homepage
 Route::get('/', function () {
@@ -32,5 +33,10 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
+
+    // Administrator-only role management
+    Route::patch('/users/{user}/role', [RoleController::class, 'updateRole'])
+        ->middleware('can:manage-roles')
+        ->name('users.update-role');
 
 });
