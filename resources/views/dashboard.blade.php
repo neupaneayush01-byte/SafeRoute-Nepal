@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,111 +6,127 @@
     <title>Dashboard | SafeRoute Nepal</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-slate-50">
-<header class="bg-white border-b border-slate-200">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
 
-        <!-- Logo and App Name -->
-        <a href="/" class="flex items-center gap-3">
-            <img
-                src="{{ asset('Images/SafeRouteNepal_logo.png') }}"
-                alt="SafeRoute Nepal"
-                class="h-10 w-10 object-contain"
-            >
+<body class="min-h-screen bg-[#FAF9FD]">
 
-            <span class="font-bold text-lg text-[#001938]">
-                SafeRoute Nepal
-            </span>
-        </a>
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
 
-        <!-- Header Actions -->
-        <div class="flex items-center gap-2">
-
-            <button
-                type="button"
-                aria-label="Notifications"
-                class="relative h-11 w-11 rounded-xl border border-slate-200 flex items-center justify-center text-[#001938] hover:bg-slate-50"
-            >
-                <span class="text-xl">♧</span>
-                <span class="absolute top-0 right-0 h-5 w-5 rounded-full bg-[#001938] text-white text-xs flex items-center justify-center">
-                    3
-                </span>
-            </button>
-
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button
-                    type="submit"
-                    aria-label="Log out"
-                    class="h-11 w-11 rounded-xl border border-slate-200 flex items-center justify-center text-[#001938] hover:bg-slate-50"
+            <!-- Logo and App Name -->
+            <a href="/" class="flex items-center gap-3">
+                <img
+                    src="{{ asset('Images/SafeRouteNepal_logo.png') }}"
+                    alt="SafeRoute Nepal"
+                    class="h-10 w-10 object-contain"
                 >
-                    <span class="text-lg">♙</span>
+
+                <span class="font-bold text-lg text-[#001938]">
+                    SafeRoute Nepal
+                </span>
+            </a>
+
+            <!-- Header Actions -->
+            <div class="flex items-center gap-2">
+
+                <button
+                    type="button"
+                    aria-label="Notifications"
+                    class="relative h-11 w-11 rounded-xl border border-slate-200 flex items-center justify-center text-[#001938] hover:bg-slate-50"
+                >
+                    <span class="text-xl">♧</span>
+
+                    <span class="absolute top-0 right-0 h-5 w-5 rounded-full bg-[#001938] text-white text-xs flex items-center justify-center">
+                        3
+                    </span>
                 </button>
-            </form>
 
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+
+                    <button
+                        type="submit"
+                        aria-label="Log out"
+                        class="h-11 w-11 rounded-xl border border-slate-200 flex items-center justify-center text-[#001938] hover:bg-slate-50"
+                    >
+                        <span class="text-lg">♙</span>
+                    </button>
+                </form>
+
+            </div>
         </div>
-    </div>
-</header>
-    <main class="max-w-6xl mx-auto px-4 py-8">
+    </header>
 
-        <section class="bg-blue-700 text-white rounded-2xl p-6 sm:p-8">
-            <p class="text-blue-100 text-sm mb-2">
-                Welcome to SafeRoute Nepal
-            </p>
+    <!-- Main Dashboard -->
+    <main class="min-h-screen bg-[#FAF9FD]">
 
-            <h1 class="text-2xl sm:text-3xl font-bold">
+        <!-- Welcome and Search Section -->
+        <section class="max-w-6xl mx-auto px-4 pt-6 pb-4">
+
+            <h1 class="text-2xl font-bold text-[#001938]">
                 Hello, {{ Auth::user()->name }}!
             </h1>
 
-            <p class="mt-3 text-blue-100">
-                You're now part of a community working towards safer roads in Nepal.
+            <p class="text-sm text-slate-500 mt-1">
+                Stay informed. Travel safely.
             </p>
+
+            <!-- Search Bar -->
+            <div class="mt-5">
+                <input
+                    type="text"
+                    placeholder="Search locations or road conditions..."
+                    aria-label="Search locations or road conditions"
+                    class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#006B5A]"
+                >
+            </div>
+
+        </section>
+<!-- Map Section -->
+<section class="max-w-6xl mx-auto px-4">
+
+    <div class="flex items-center justify-between mb-3">
+        <h2 class="font-semibold text-[#001938]">
+            Live Road Map
+        </h2>
+
+        <span class="text-xs text-[#006B5A] font-medium">
+            Nepal
+        </span>
+    </div>
+
+    <!-- Leaflet Map -->
+    <div
+        id="saferoute-map"
+        class="w-full h-[420px] rounded-2xl border border-slate-200 overflow-hidden shadow-sm"
+    ></div>
+
+</section>
+
+
         </section>
 
-        <section class="mt-8">
-            <h2 class="text-xl font-bold text-slate-900 mb-4">
-                Your Dashboard
-            </h2>
+        <!-- Main Actions -->
+        <section class="max-w-6xl mx-auto px-4 py-6">
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-                    <h3 class="font-semibold text-slate-900">
-                        Report a Hazard
-                    </h3>
-                    <p class="text-sm text-slate-500 mt-2">
-                        Help other road users by reporting road hazards.
-                    </p>
-                    <span class="inline-block mt-4 text-sm text-slate-400">
-                        Coming soon
-                    </span>
-                </div>
+                <button
+                    type="button"
+                    class="rounded-xl bg-[#001938] text-white py-4 px-5 font-semibold hover:bg-[#002E5D]"
+                >
+                    + Report a Hazard
+                </button>
 
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-                    <h3 class="font-semibold text-slate-900">
-                        Explore Road Map
-                    </h3>
-                    <p class="text-sm text-slate-500 mt-2">
-                        View road conditions and reported hazards.
-                    </p>
-                    <span class="inline-block mt-4 text-sm text-slate-400">
-                        Coming soon
-                    </span>
-                </div>
-
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-                    <h3 class="font-semibold text-slate-900">
-                        My Reports
-                    </h3>
-                    <p class="text-sm text-slate-500 mt-2">
-                        Manage the hazards you've reported.
-                    </p>
-                    <span class="inline-block mt-4 text-sm text-slate-400">
-                        Coming soon
-                    </span>
-                </div>
+                <button
+                    type="button"
+                    class="rounded-xl bg-[#006B5A] text-white py-4 px-5 font-semibold hover:bg-[#005747]"
+                >
+                    Monitor a Route
+                </button>
 
             </div>
+
         </section>
 
     </main>
