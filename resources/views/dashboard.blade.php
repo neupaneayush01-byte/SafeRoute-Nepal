@@ -8,29 +8,50 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-slate-50">
+<header class="bg-white border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
 
-    <header class="bg-white shadow-sm">
-        <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
-            <a href="/" class="flex items-center gap-3">
-                <img src="{{ asset('Images/SafeRouteNepal_logo.png') }}"
-                     alt="SafeRoute Nepal"
-                     class="h-10 w-auto">
+        <!-- Logo and App Name -->
+        <a href="/" class="flex items-center gap-3">
+            <img
+                src="{{ asset('Images/SafeRouteNepal_logo.png') }}"
+                alt="SafeRoute Nepal"
+                class="h-10 w-10 object-contain"
+            >
 
-                <span class="font-bold text-lg text-slate-900">
-                    SafeRoute Nepal
+            <span class="font-bold text-lg text-[#001938]">
+                SafeRoute Nepal
+            </span>
+        </a>
+
+        <!-- Header Actions -->
+        <div class="flex items-center gap-2">
+
+            <button
+                type="button"
+                aria-label="Notifications"
+                class="relative h-11 w-11 rounded-xl border border-slate-200 flex items-center justify-center text-[#001938] hover:bg-slate-50"
+            >
+                <span class="text-xl">♧</span>
+                <span class="absolute top-0 right-0 h-5 w-5 rounded-full bg-[#001938] text-white text-xs flex items-center justify-center">
+                    3
                 </span>
-            </a>
+            </button>
 
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button type="submit"
-                        class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
-                    Log Out
+                <button
+                    type="submit"
+                    aria-label="Log out"
+                    class="h-11 w-11 rounded-xl border border-slate-200 flex items-center justify-center text-[#001938] hover:bg-slate-50"
+                >
+                    <span class="text-lg">♙</span>
                 </button>
             </form>
-        </div>
-    </header>
 
+        </div>
+    </div>
+</header>
     <main class="max-w-6xl mx-auto px-4 py-8">
 
         <section class="bg-blue-700 text-white rounded-2xl p-6 sm:p-8">
