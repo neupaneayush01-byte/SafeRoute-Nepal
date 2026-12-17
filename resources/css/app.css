@@ -8,20 +8,172 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
-/* Application theme */
+/* SafeRoute Nepal design system */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
+
+    --color-brand-navy: #092B46;
+    --color-brand-teal: #078F83;
+    --color-brand-green: #006B5A;
+
+    --color-brand-background: #F7FAF9;
+    --color-brand-surface: #FFFFFF;
+    --color-brand-border: #E1EBE7;
+
+    --color-brand-success: #087F5B;
+    --color-brand-warning: #A05A2C;
+    --color-brand-danger: #B42318;
+}
+
+/* Global design tokens */
+:root {
+    --sr-navy: #092B46;
+    --sr-teal: #078F83;
+    --sr-green: #006B5A;
+
+    --sr-background: #F7FAF9;
+    --sr-surface: #FFFFFF;
+    --sr-border: #E1EBE7;
+
+    --sr-text: #092B46;
+    --sr-muted: #64748B;
+
+    --sr-radius-card: 16px;
+    --sr-radius-control: 10px;
+
+    --sr-shadow-card: 0 2px 8px rgba(9, 43, 70, 0.05);
+}
+
+/* Base application styles */
+html {
+    min-height: 100%;
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    font-family: var(--font-sans);
+    color: var(--sr-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Consistent keyboard accessibility */
+:focus-visible {
+    outline: 3px solid rgba(7, 143, 131, 0.45);
+    outline-offset: 3px;
+}
+
+/* Consistent card appearance */
+.sr-card {
+    background: var(--sr-surface);
+    border: 1px solid var(--sr-border);
+    border-radius: var(--sr-radius-card);
+    box-shadow: var(--sr-shadow-card);
+}
+
+/* Consistent form controls */
+.sr-control {
+    width: 100%;
+    border: 1px solid var(--sr-border);
+    border-radius: var(--sr-radius-control);
+    background: var(--sr-surface);
+    color: var(--sr-text);
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.sr-control:focus {
+    border-color: var(--sr-teal);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(7, 143, 131, 0.12);
+}
+
+/* Consistent primary button */
+.sr-button-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid transparent;
+    border-radius: var(--sr-radius-control);
+    background: var(--sr-navy);
+    color: #FFFFFF;
+    font-weight: 600;
+    transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.sr-button-primary:hover {
+    background: #123C5A;
+}
+
+.sr-button-primary:active {
+    transform: scale(0.98);
+}
+
+/* Consistent secondary button */
+.sr-button-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid var(--sr-border);
+    border-radius: var(--sr-radius-control);
+    background: var(--sr-surface);
+    color: var(--sr-navy);
+    font-weight: 600;
+    transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.sr-button-secondary:hover {
+    background: var(--sr-background);
+    border-color: var(--sr-teal);
+}
+
+/* Dashboard welcome panels */
+.sr-dashboard-hero {
+    padding: 32px;
+    border-radius: 18px;
+    color: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(9, 43, 70, 0.08);
+}
+
+.sr-dashboard-hero--navy {
+    background-color: #092B46;
+}
+
+.sr-dashboard-hero--green {
+    background-color: #006B5A;
+}
+
+.sr-dashboard-hero h1,
+.sr-dashboard-hero p {
+    color: #FFFFFF;
+}
+
+.sr-dashboard-hero .sr-dashboard-eyebrow {
+    color: #80E6C5;
+}
+
+.sr-dashboard-hero .sr-dashboard-description {
+    color: #E2E8F0;
+}
+
+@media (max-width: 640px) {
+    .sr-dashboard-hero {
+        padding: 24px;
+    }
 }
 
 /* Current Location Map Button */
 .current-location-button {
     width: 40px;
     height: 40px;
-    border: 1px solid #d1d5db;
+    border: 1px solid #D1D5DB;
     border-radius: 10px;
-    background: #ffffff;
-    color: #001938;
+    background: #FFFFFF;
+    color: var(--sr-navy);
     font-size: 24px;
     font-weight: bold;
     cursor: pointer;
@@ -29,8 +181,41 @@
     align-items: center;
     justify-content: center;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    transition: background-color 150ms ease, border-color 150ms ease;
 }
 
 .current-location-button:hover {
-    background: #f1f5f9;
+    background: #E7F5F1;
+    border-color: var(--sr-teal);
+}
+
+/* Leaflet map */
+.leaflet-container {
+    font-family: var(--font-sans);
+    z-index: 0;
+}
+
+.leaflet-control-zoom a {
+    color: var(--sr-navy) !important;
+}
+
+/* Mobile interaction improvements */
+button,
+a,
+input,
+select,
+textarea {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }
