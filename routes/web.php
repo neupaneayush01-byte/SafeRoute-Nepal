@@ -10,41 +10,62 @@ Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
-// Routes available only to guests
+// Guest routes
 Route::middleware('guest')->group(function () {
-
-    Route::get('/register', [AuthController::class, 'showRegister'])
-        ->name('register');
-
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
 
-    Route::get('/login', [AuthController::class, 'showLogin'])
-        ->name('login');
-
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
-
 });
 
-// Routes available only to authenticated users
+// Authenticated routes
 Route::middleware('auth')->group(function () {
 
-    // User dashboard
+    // Common map dashboard
     Route::get('/dashboard', function () {
         return view('dashboard');
     })->name('dashboard');
 
-    // Administrator-only User Management
-    Route::get('/admin/users', [UserManagementController::class, 'index'])
-        ->middleware('can:manage-roles')
-        ->name('admin.users.index');
+    // Moderator Dashboard
+    Route::get('/moderator/dashboard', function () {
+        return view('moderator.dashboard');
+    })
+        ->middleware('can:access-moderator-dashboard')
+        ->name('moderator.dashboard');
+
+    // Administrator Dashboard
+    Route::get('/admin/dashboard', function () {
+        return view('admin.dashboard');
+    })
+        ->middleware('can:access-admin-dashboard')
+        ->name('admin.dashboard');
+
+    // Super Administrator Dashboard
+    Route::get('/super-admin/dashboard', function () {
+        return view('super-admin.dashboard');
+    })
+        ->middleware('can:access-super-admin-dashboard')
+        ->name('super-admin.dashboard');
+
+    // User Management
+    Route::middleware('can:manage-roles')->group(function () {
+
+        Route::get('/admin/users', [UserManagementController::class, 'index'])
+            ->name('admin.users.index');
+
+        Route::patch('/users/{user}/role', [RoleController::class, 'updateRole'])
+            ->name('users.update-role');
+
+        // Activate or suspend an account
+        Route::patch('/admin/users/{user}/status', [
+            UserManagementController::class,
+            'updateAccountStatus'
+        ])->name('admin.users.update-status');
+
+    });
 
     // Logout
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
-
-    // Administrator-only role management
-    Route::patch('/users/{user}/role', [RoleController::class, 'updateRole'])
-        ->middleware('can:manage-roles')
-        ->name('users.update-role');
-
 });
