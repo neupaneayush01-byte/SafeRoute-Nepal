@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -49,11 +48,21 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (!Auth::attempt($credentials, $request->boolean('remember'))) {
+        $user = User::where('email', $credentials['email'])->first();
+
+        if (!$user || !Auth::validate($credentials)) {
             throw ValidationException::withMessages([
                 'email' => 'The provided login details are incorrect.',
             ]);
         }
+
+        if (!$user->isActive()) {
+            throw ValidationException::withMessages([
+                'email' => 'Your account has been suspended. Please contact an administrator.',
+            ]);
+        }
+
+        Auth::login($user, $request->boolean('remember'));
 
         $request->session()->regenerate();
 

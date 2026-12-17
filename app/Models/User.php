@@ -18,11 +18,27 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
+     * Check whether the user is the Super Administrator.
+     */
+    public function isSuperAdmin(): bool
+    {
+        return strtolower(trim($this->email)) === 'neupaneayush01@gmail.com';
+    }
+
+    /**
      * Check whether the user has a specific role.
      */
     public function hasRole(string $role): bool
     {
         return $this->role === $role;
+    }
+
+    /**
+     * Check whether the account is active.
+     */
+    public function isActive(): bool
+    {
+        return (bool) $this->is_active;
     }
 
     /**
@@ -35,6 +51,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
         ];
     }
 }
