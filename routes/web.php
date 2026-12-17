@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\UserManagementController;
 
 // Public homepage
@@ -12,10 +13,14 @@ Route::get('/', function () {
 
 // Guest routes
 Route::middleware('guest')->group(function () {
-    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::get('/register', [AuthController::class, 'showRegister'])
+        ->name('register');
+
     Route::post('/register', [AuthController::class, 'register']);
 
-    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::get('/login', [AuthController::class, 'showLogin'])
+        ->name('login');
+
     Route::post('/login', [AuthController::class, 'login']);
 });
 
@@ -26,6 +31,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', function () {
         return view('dashboard');
     })->name('dashboard');
+
+    // Profile Management
+    Route::get('/profile', [ProfileController::class, 'show'])
+        ->name('profile.show');
+
+    Route::patch('/profile', [ProfileController::class, 'update'])
+        ->name('profile.update');
+
+    Route::patch('/profile/password', [ProfileController::class, 'updatePassword'])
+        ->name('profile.password.update');
 
     // Moderator Dashboard
     Route::get('/moderator/dashboard', function () {
@@ -57,7 +72,6 @@ Route::middleware('auth')->group(function () {
         Route::patch('/users/{user}/role', [RoleController::class, 'updateRole'])
             ->name('users.update-role');
 
-        // Activate or suspend an account
         Route::patch('/admin/users/{user}/status', [
             UserManagementController::class,
             'updateAccountStatus'

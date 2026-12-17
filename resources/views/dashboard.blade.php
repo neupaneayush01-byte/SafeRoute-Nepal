@@ -70,6 +70,15 @@
 
                 @endif
 
+                <!-- MY PROFILE -->
+                <a
+                    href="{{ route('profile.show') }}"
+                    class="rounded-lg border border-[#E1EBE7] px-3 py-2 text-sm font-semibold text-[#092B46] hover:bg-[#F7FAF9]"
+                >
+                    My Profile
+                </a>
+
+                <!-- LOGOUT -->
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
 
