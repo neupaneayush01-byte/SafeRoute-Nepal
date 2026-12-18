@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -73,6 +72,13 @@
                     class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-600"
                     placeholder="Enter your password"
                 >
+
+                <div class="text-right mt-2">
+                    <a href="{{ route('password.request') }}"
+                       class="text-sm text-blue-700 font-semibold hover:underline">
+                        Forgot Password?
+                    </a>
+                </div>
             </div>
 
             <label class="flex items-center gap-2 text-sm text-slate-600">
