@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\UserManagementController;
@@ -22,10 +24,59 @@ Route::middleware('guest')->group(function () {
         ->name('login');
 
     Route::post('/login', [AuthController::class, 'login']);
+
+    // Password Reset
+    Route::get('/forgot-password', [PasswordResetController::class, 'showLinkRequestForm'])
+        ->name('password.request');
+
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLinkEmail'])
+        ->name('password.email');
+
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'showResetForm'])
+        ->name('password.reset');
+
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])
+        ->name('password.update');
 });
 
-// Authenticated routes
+// Email verification link.
+// Signed URLs allow verification from another device or browser.
+Route::get('/email/verify/{id}/{hash}', [
+    EmailVerificationController::class,
+    'verifyLink'
+])
+    ->middleware(['signed', 'throttle:6,1'])
+    ->name('verification.verify');
+
+// Authenticated routes available before email verification
 Route::middleware('auth')->group(function () {
+
+    Route::get('/email/verify', [
+        EmailVerificationController::class,
+        'notice'
+    ])->name('verification.notice');
+
+    Route::post('/email/verify-code', [
+        EmailVerificationController::class,
+        'verifyCode'
+    ])
+        ->middleware('throttle:5,1')
+        ->name('verification.code');
+
+    Route::post('/email/verification-notification', [
+        EmailVerificationController::class,
+        'resend'
+    ])
+        ->middleware('throttle:6,1')
+        ->name('verification.resend');
+
+    // Logout remains available to unverified users.
+    Route::post('/logout', [AuthController::class, 'logout'])
+        ->name('logout');
+});
+
+// Authenticated AND email-verified routes
+Route::middleware(['auth', 'verified'])->group(function () {
 
     // Common map dashboard
     Route::get('/dashboard', function () {
@@ -78,8 +129,4 @@ Route::middleware('auth')->group(function () {
         ])->name('admin.users.update-status');
 
     });
-
-    // Logout
-    Route::post('/logout', [AuthController::class, 'logout'])
-        ->name('logout');
 });

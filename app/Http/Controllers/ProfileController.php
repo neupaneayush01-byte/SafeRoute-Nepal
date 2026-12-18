@@ -20,8 +20,10 @@ class ProfileController extends Controller
     /**
      * Update the authenticated user's profile information.
      */
-    public function update(Request $request)
-    {
+    public function update(
+        Request $request,
+        EmailVerificationController $emailVerification
+    ) {
         $user = $request->user();
 
         $validated = $request->validate([
@@ -42,9 +44,19 @@ class ProfileController extends Controller
 
         if ($emailChanged) {
             $user->email_verified_at = null;
+            $user->email_verification_code = null;
+            $user->email_verification_expires_at = null;
         }
 
         $user->save();
+
+        if ($emailChanged) {
+            $emailVerification->sendVerificationNotification($request, $user);
+
+            return redirect()
+                ->route('verification.notice')
+                ->with('success', 'Your email address has changed. Please verify your new email address.');
+        }
 
         return redirect()
             ->route('profile.show')

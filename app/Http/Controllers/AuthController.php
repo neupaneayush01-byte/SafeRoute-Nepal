@@ -14,8 +14,10 @@ class AuthController extends Controller
         return view('auth.register');
     }
 
-    public function register(Request $request)
-    {
+    public function register(
+        Request $request,
+        EmailVerificationController $emailVerification
+    ) {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
@@ -32,8 +34,11 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect('/dashboard')
-            ->with('success', 'Your SafeRoute Nepal account has been created!');
+        // Generate and send the verification link and OTP.
+        $emailVerification->sendVerificationNotification($request, $user);
+
+        return redirect()->route('verification.notice')
+            ->with('success', 'Your account has been created. Please verify your email address to continue.');
     }
 
     public function showLogin()
@@ -65,6 +70,11 @@ class AuthController extends Controller
         Auth::login($user, $request->boolean('remember'));
 
         $request->session()->regenerate();
+
+        if (!$user->hasVerifiedEmail()) {
+            return redirect()->route('verification.notice')
+                ->with('info', 'Please verify your email address before accessing SafeRoute Nepal.');
+        }
 
         return redirect()->intended('/dashboard');
     }

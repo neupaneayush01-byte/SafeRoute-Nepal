@@ -29,7 +29,7 @@ class ProfileManagementTest extends TestCase
         $response->assertSee($user->email);
     }
 
-    public function test_user_can_update_their_profile(): void
+    public function test_user_can_update_their_profile_and_must_verify_new_email(): void
     {
         $user = $this->createActiveUser();
 
@@ -38,14 +38,20 @@ class ProfileManagementTest extends TestCase
             'email' => 'updated@example.com',
         ]);
 
-        $response->assertRedirect(route('profile.show'));
+        $response->assertRedirect(route('verification.notice'));
         $response->assertSessionHas('success');
 
         $this->assertDatabaseHas('users', [
             'id' => $user->id,
             'name' => 'Updated Test User',
             'email' => 'updated@example.com',
+            'email_verified_at' => null,
         ]);
+
+        $user->refresh();
+
+        $this->assertNotNull($user->email_verification_code);
+        $this->assertNotNull($user->email_verification_expires_at);
     }
 
     public function test_user_cannot_update_profile_with_an_existing_email(): void
