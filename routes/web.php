@@ -2,16 +2,19 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Admin\UserManagementController;
 
 // Public homepage
 Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
-// Routes available only to guests
+// Guest routes
 Route::middleware('guest')->group(function () {
-
     Route::get('/register', [AuthController::class, 'showRegister'])
         ->name('register');
 
@@ -22,21 +25,108 @@ Route::middleware('guest')->group(function () {
 
     Route::post('/login', [AuthController::class, 'login']);
 
+    // Password Reset
+    Route::get('/forgot-password', [PasswordResetController::class, 'showLinkRequestForm'])
+        ->name('password.request');
+
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLinkEmail'])
+        ->name('password.email');
+
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'showResetForm'])
+        ->name('password.reset');
+
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])
+        ->name('password.update');
 });
 
-// Routes available only to authenticated users
+// Email verification link.
+// Signed URLs allow verification from another device or browser.
+Route::get('/email/verify/{id}/{hash}', [
+    EmailVerificationController::class,
+    'verifyLink'
+])
+    ->middleware(['signed', 'throttle:6,1'])
+    ->name('verification.verify');
+
+// Authenticated routes available before email verification
 Route::middleware('auth')->group(function () {
 
+    Route::get('/email/verify', [
+        EmailVerificationController::class,
+        'notice'
+    ])->name('verification.notice');
+
+    Route::post('/email/verify-code', [
+        EmailVerificationController::class,
+        'verifyCode'
+    ])
+        ->middleware('throttle:5,1')
+        ->name('verification.code');
+
+    Route::post('/email/verification-notification', [
+        EmailVerificationController::class,
+        'resend'
+    ])
+        ->middleware('throttle:6,1')
+        ->name('verification.resend');
+
+    // Logout remains available to unverified users.
+    Route::post('/logout', [AuthController::class, 'logout'])
+        ->name('logout');
+});
+
+// Authenticated AND email-verified routes
+Route::middleware(['auth', 'verified'])->group(function () {
+
+    // Common map dashboard
     Route::get('/dashboard', function () {
         return view('dashboard');
     })->name('dashboard');
 
-    Route::post('/logout', [AuthController::class, 'logout'])
-        ->name('logout');
+    // Profile Management
+    Route::get('/profile', [ProfileController::class, 'show'])
+        ->name('profile.show');
 
-    // Administrator-only role management
-    Route::patch('/users/{user}/role', [RoleController::class, 'updateRole'])
-        ->middleware('can:manage-roles')
-        ->name('users.update-role');
+    Route::patch('/profile', [ProfileController::class, 'update'])
+        ->name('profile.update');
 
+    Route::patch('/profile/password', [ProfileController::class, 'updatePassword'])
+        ->name('profile.password.update');
+
+    // Moderator Dashboard
+    Route::get('/moderator/dashboard', function () {
+        return view('moderator.dashboard');
+    })
+        ->middleware('can:access-moderator-dashboard')
+        ->name('moderator.dashboard');
+
+    // Administrator Dashboard
+    Route::get('/admin/dashboard', function () {
+        return view('admin.dashboard');
+    })
+        ->middleware('can:access-admin-dashboard')
+        ->name('admin.dashboard');
+
+    // Super Administrator Dashboard
+    Route::get('/super-admin/dashboard', function () {
+        return view('super-admin.dashboard');
+    })
+        ->middleware('can:access-super-admin-dashboard')
+        ->name('super-admin.dashboard');
+
+    // User Management
+    Route::middleware('can:manage-roles')->group(function () {
+
+        Route::get('/admin/users', [UserManagementController::class, 'index'])
+            ->name('admin.users.index');
+
+        Route::patch('/users/{user}/role', [RoleController::class, 'updateRole'])
+            ->name('users.update-role');
+
+        Route::patch('/admin/users/{user}/status', [
+            UserManagementController::class,
+            'updateAccountStatus'
+        ])->name('admin.users.update-status');
+
+    });
 });

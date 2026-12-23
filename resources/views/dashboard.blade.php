@@ -3,124 +3,164 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard | SafeRoute Nepal</title>
+    <meta name="theme-color" content="#092B46">
+
+    <title>SafeRoute Nepal | Dashboard</title>
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="min-h-screen bg-[#FAF9FD]">
+<body class="min-h-screen bg-[#F7FAF9]">
 
-    <!-- Header -->
-    <header class="bg-white border-b border-slate-200">
-        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+    @php
+        $currentUser = Auth::user();
 
-            <!-- Logo and App Name -->
-            <a href="/" class="flex items-center gap-3">
+        $isSuperAdmin = $currentUser->isSuperAdmin();
+        $isAdmin = $currentUser->hasRole('admin');
+        $isModerator = $currentUser->hasRole('moderator');
+    @endphp
+
+    <!-- HEADER -->
+    <header class="sticky top-0 z-50 border-b border-[#E1EBE7] bg-white">
+
+        <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+
+            <!-- LOGO -->
+            <a href="{{ route('dashboard') }}" class="flex items-center gap-3">
                 <img
                     src="{{ asset('Images/SafeRouteNepal_logo.png') }}"
                     alt="SafeRoute Nepal"
                     class="h-10 w-10 object-contain"
                 >
 
-                <span class="font-bold text-lg text-[#001938]">
+                <span class="text-lg font-bold text-[#092B46]">
                     SafeRoute Nepal
                 </span>
             </a>
 
-            <!-- Header Actions -->
-            <div class="flex items-center gap-2">
+            <!-- NAVIGATION -->
+            <nav class="flex flex-wrap items-center gap-2">
 
-                <button
-                    type="button"
-                    aria-label="Notifications"
-                    class="relative h-11 w-11 rounded-xl border border-slate-200 flex items-center justify-center text-[#001938] hover:bg-slate-50"
+                @if($isSuperAdmin)
+
+                    <a
+                        href="{{ route('super-admin.dashboard') }}"
+                        class="rounded-lg bg-[#092B46] px-3 py-2 text-sm font-semibold text-white hover:bg-[#123C5A]"
+                    >
+                        Super Admin Dashboard
+                    </a>
+
+                @elseif($isAdmin)
+
+                    <a
+                        href="{{ route('admin.dashboard') }}"
+                        class="rounded-lg bg-[#006B5A] px-3 py-2 text-sm font-semibold text-white hover:bg-[#005747]"
+                    >
+                        Admin Dashboard
+                    </a>
+
+                @elseif($isModerator)
+
+                    <a
+                        href="{{ route('moderator.dashboard') }}"
+                        class="rounded-lg bg-[#078F83] px-3 py-2 text-sm font-semibold text-white hover:bg-[#06766D]"
+                    >
+                        Moderator Dashboard
+                    </a>
+
+                @endif
+
+                <!-- MY PROFILE -->
+                <a
+                    href="{{ route('profile.show') }}"
+                    class="rounded-lg border border-[#E1EBE7] px-3 py-2 text-sm font-semibold text-[#092B46] hover:bg-[#F7FAF9]"
                 >
-                    <span class="text-xl">♧</span>
+                    My Profile
+                </a>
 
-                    <span class="absolute top-0 right-0 h-5 w-5 rounded-full bg-[#001938] text-white text-xs flex items-center justify-center">
-                        3
-                    </span>
-                </button>
-
+                <!-- LOGOUT -->
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
 
                     <button
                         type="submit"
-                        aria-label="Log out"
-                        class="h-11 w-11 rounded-xl border border-slate-200 flex items-center justify-center text-[#001938] hover:bg-slate-50"
+                        class="rounded-lg border border-[#E1EBE7] px-3 py-2 text-sm font-semibold text-[#092B46] hover:bg-[#F7FAF9]"
                     >
-                        <span class="text-lg">♙</span>
+                        Log out
                     </button>
                 </form>
 
-            </div>
+            </nav>
+
         </div>
+
     </header>
 
-    <!-- Main Dashboard -->
-    <main class="min-h-screen bg-[#FAF9FD]">
+    <!-- COMMON DASHBOARD -->
+    <main class="mx-auto max-w-7xl px-4 pb-8">
 
-        <!-- Welcome and Search Section -->
-        <section class="max-w-6xl mx-auto px-4 pt-6 pb-4">
+        <!-- WELCOME -->
+        <section class="pb-5 pt-8">
 
-            <h1 class="text-2xl font-bold text-[#001938]">
-                Hello, {{ Auth::user()->name }}!
+            <h1 class="text-2xl font-bold text-[#092B46]">
+                Hello, {{ $currentUser->name }}!
             </h1>
 
-            <p class="text-sm text-slate-500 mt-1">
+            <p class="mt-1 text-sm text-slate-500">
                 Stay informed. Travel safely.
             </p>
 
-            <!-- Search Bar -->
-            <div class="mt-5">
-                <input
-                    type="text"
-                    placeholder="Search locations or road conditions..."
-                    aria-label="Search locations or road conditions"
-                    class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#006B5A]"
-                >
+        </section>
+
+        <!-- SEARCH -->
+        <section class="mb-6">
+
+            <input
+                type="text"
+                placeholder="Search locations or road conditions..."
+                aria-label="Search locations or road conditions"
+                class="sr-control px-4 py-3 text-sm"
+            >
+
+        </section>
+
+        <!-- LIVE ROAD MAP -->
+        <section>
+
+            <div class="mb-3 flex items-center justify-between">
+
+                <h2 class="font-semibold text-[#092B46]">
+                    Live Road Map
+                </h2>
+
+                <span class="text-xs font-medium text-[#006B5A]">
+                    Nepal
+                </span>
+
             </div>
 
-        </section>
-<!-- Map Section -->
-<section class="max-w-6xl mx-auto px-4">
-
-    <div class="flex items-center justify-between mb-3">
-        <h2 class="font-semibold text-[#001938]">
-            Live Road Map
-        </h2>
-
-        <span class="text-xs text-[#006B5A] font-medium">
-            Nepal
-        </span>
-    </div>
-
-    <!-- Leaflet Map -->
-    <div
-        id="saferoute-map"
-        class="w-full h-[420px] rounded-2xl border border-slate-200 overflow-hidden shadow-sm"
-    ></div>
-
-</section>
-
+            <div
+                id="saferoute-map"
+                class="h-[420px] w-full overflow-hidden rounded-2xl border border-[#E1EBE7] shadow-sm"
+            ></div>
 
         </section>
 
-        <!-- Main Actions -->
-        <section class="max-w-6xl mx-auto px-4 py-6">
+        <!-- MAIN ACTIONS -->
+        <section class="py-6">
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 
                 <button
                     type="button"
-                    class="rounded-xl bg-[#001938] text-white py-4 px-5 font-semibold hover:bg-[#002E5D]"
+                    class="sr-button-primary w-full px-5 py-4"
                 >
                     + Report a Hazard
                 </button>
 
                 <button
                     type="button"
-                    class="rounded-xl bg-[#006B5A] text-white py-4 px-5 font-semibold hover:bg-[#005747]"
+                    class="sr-button-secondary w-full px-5 py-4"
                 >
                     Monitor a Route
                 </button>
