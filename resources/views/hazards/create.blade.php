@@ -70,7 +70,7 @@
                     </select>
                 </div>
 
-                {{-- Description --}}
+                {{-- Hazard description --}}
                 <div class="mb-6">
                     <label for="description" class="block text-sm font-semibold text-[#092B46] mb-2">
                         Hazard Description <span class="text-red-500">*</span>
@@ -92,17 +92,36 @@
                     </p>
                 </div>
 
-                {{-- Location coordinates --}}
+                {{-- Hazard location --}}
                 <div class="mb-6">
                     <h2 class="text-sm font-semibold text-[#092B46] mb-2">
                         Hazard Location <span class="text-red-500">*</span>
                     </h2>
 
                     <p class="text-sm text-gray-500 mb-4">
-                        Enter the geographical coordinates of the hazard. Automatic location capture will be added in a separate feature.
+                        Use your current location to automatically fill in the coordinates, or enter them manually.
                     </p>
 
+                    {{-- Automatic location button --}}
+                    <button
+                        type="button"
+                        id="get-location"
+                        class="mb-4 inline-flex items-center bg-[#006B5A] hover:bg-[#005447] disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-2 px-4 rounded-lg transition duration-200"
+                    >
+                        Use My Current Location
+                    </button>
+
+                    {{-- Location status message --}}
+                    <p
+                        id="location-message"
+                        class="text-sm mb-4"
+                        role="status"
+                        aria-live="polite"
+                    ></p>
+
+                    {{-- Latitude and longitude --}}
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
                         <div>
                             <label for="latitude" class="block text-sm font-medium text-gray-700 mb-2">
                                 Latitude
@@ -140,11 +159,13 @@
                                 class="w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-[#006B5A] focus:ring-[#006B5A]"
                             >
                         </div>
+
                     </div>
                 </div>
 
                 {{-- Submit and cancel --}}
                 <div class="flex flex-col sm:flex-row gap-3 pt-4">
+
                     <button
                         type="submit"
                         class="flex-1 bg-[#006B5A] hover:bg-[#005447] text-white font-semibold py-3 px-6 rounded-lg transition duration-200"
@@ -158,6 +179,7 @@
                     >
                         Cancel
                     </a>
+
                 </div>
 
             </form>
@@ -170,3 +192,89 @@
     </div>
 </div>
 @endsection
+
+{{-- Automatic location capture --}}
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        const locationButton = document.getElementById('get-location');
+        const locationMessage = document.getElementById('location-message');
+        const latitudeInput = document.getElementById('latitude');
+        const longitudeInput = document.getElementById('longitude');
+
+        locationButton.addEventListener('click', function () {
+
+            // Check browser geolocation support
+            if (!navigator.geolocation) {
+                locationMessage.textContent =
+                    'Your browser does not support location detection. Please enter coordinates manually.';
+
+                locationMessage.className = 'text-sm mb-4 text-red-600';
+                return;
+            }
+
+            // Disable button while retrieving location
+            locationButton.disabled = true;
+            locationButton.textContent = 'Getting your location...';
+
+            locationMessage.textContent =
+                'Please allow location access in your browser.';
+
+            locationMessage.className = 'text-sm mb-4 text-gray-600';
+
+            // Request current geographical coordinates
+            navigator.geolocation.getCurrentPosition(
+
+                // Successful location retrieval
+                function (position) {
+
+                    latitudeInput.value = position.coords.latitude;
+                    longitudeInput.value = position.coords.longitude;
+
+                    locationMessage.textContent =
+                        'Location captured successfully! You can still edit the coordinates manually.';
+
+                    locationMessage.className =
+                        'text-sm mb-4 text-green-600';
+
+                    locationButton.disabled = false;
+                    locationButton.textContent = 'Use My Current Location';
+                },
+
+                // Location retrieval error
+                function (error) {
+
+                    let message =
+                        'Unable to retrieve your location. Please enter coordinates manually.';
+
+                    if (error.code === error.PERMISSION_DENIED) {
+                        message =
+                            'Location permission was denied. Please allow location access or enter coordinates manually.';
+                    } else if (error.code === error.POSITION_UNAVAILABLE) {
+                        message =
+                            'Your current location is unavailable. Please try again or enter coordinates manually.';
+                    } else if (error.code === error.TIMEOUT) {
+                        message =
+                            'Location request timed out. Please try again.';
+                    }
+
+                    locationMessage.textContent = message;
+                    locationMessage.className =
+                        'text-sm mb-4 text-red-600';
+
+                    locationButton.disabled = false;
+                    locationButton.textContent = 'Use My Current Location';
+                },
+
+                // Location settings
+                {
+                    enableHighAccuracy: true,
+                    timeout: 15000,
+                    maximumAge: 0
+                }
+            );
+        });
+    });
+</script>
+@endpush
