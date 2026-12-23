@@ -7,6 +7,7 @@ use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\UserManagementController;
+use App\Http\Controllers\HazardReportController;
 
 // Public homepage
 Route::get('/', function () {
@@ -39,8 +40,7 @@ Route::middleware('guest')->group(function () {
         ->name('password.update');
 });
 
-// Email verification link.
-// Signed URLs allow verification from another device or browser.
+// Email verification link
 Route::get('/email/verify/{id}/{hash}', [
     EmailVerificationController::class,
     'verifyLink'
@@ -82,6 +82,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', function () {
         return view('dashboard');
     })->name('dashboard');
+
+    // Hazard Reporting
+    Route::get('/hazards/create', [HazardReportController::class, 'create'])
+        ->name('hazards.create');
+
+    Route::post('/hazards', [HazardReportController::class, 'store'])
+        ->name('hazards.store');
 
     // Profile Management
     Route::get('/profile', [ProfileController::class, 'show'])
