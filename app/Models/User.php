@@ -10,15 +10,17 @@ use Illuminate\Contracts\Auth\MustVerifyEmail as MustVerifyEmailContract;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmailContract
-{ 
+{
     public ?string $verification_url = null;
     public ?string $verification_code = null;
+
     use HasFactory, Notifiable, MustVerifyEmail;
 
     public function isSuperAdmin(): bool
@@ -47,6 +49,14 @@ class User extends Authenticatable implements MustVerifyEmailContract
             $this->verification_url,
             $this->verification_code
         ));
+    }
+
+    /**
+     * Get all hazard reports submitted by this user.
+     */
+    public function hazardReports(): HasMany
+    {
+        return $this->hasMany(HazardReport::class);
     }
 
     protected function casts(): array

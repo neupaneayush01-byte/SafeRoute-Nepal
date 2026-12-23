@@ -151,12 +151,12 @@
 
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 
-                <button
-                    type="button"
-                    class="sr-button-primary w-full px-5 py-4"
-                >
-                    + Report a Hazard
-                </button>
+                <a
+    href="{{ route('hazards.create') }}"
+    class="sr-button-primary flex w-full items-center justify-center px-5 py-4"
+>
+    + Report a Hazard
+</a>
 
                 <button
                     type="button"
