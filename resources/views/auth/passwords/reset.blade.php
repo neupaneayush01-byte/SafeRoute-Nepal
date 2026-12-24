@@ -1,68 +1,43 @@
+@extends('layouts.auth')
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    @include('partials.favicon')
-    <title>Reset Password | SafeRoute Nepal</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+@section('title', 'Reset Password')
+@section('heading', 'Create a new password')
+@section('description', 'Choose a new password for your SafeRoute Nepal account.')
 
-    <main class="w-full max-w-md bg-white rounded-2xl shadow-lg p-6 sm:p-8">
+@section('content')
 
-        <div class="text-center mb-7">
-            <img src="{{ asset('Images/SafeRouteNepal_logo.png') }}"
-                 alt="SafeRoute Nepal"
-                 class="h-16 w-auto mx-auto mb-4">
+    @if ($errors->any())
+        <div class="sr-auth-message sr-auth-message-error" role="alert">
+            <ul>
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
-            <h1 class="text-2xl font-bold text-slate-900">
-                Create a new password
-            </h1>
+    <form method="POST" action="{{ route('password.update') }}" class="sr-auth-form">
+        @csrf
 
-            <p class="text-sm text-slate-500 mt-2">
-                Choose a new password for your SafeRoute Nepal account.
-            </p>
+        <input type="hidden" name="token" value="{{ $token }}">
+
+        <div class="sr-auth-field">
+            <label for="email">Email address</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                value="{{ old('email', $email) }}"
+                required
+                autocomplete="email"
+                placeholder="you@example.com"
+            >
         </div>
 
-        @if ($errors->any())
-            <div class="bg-red-50 text-red-700 p-3 rounded-lg text-sm mb-5">
-                <ul class="list-disc pl-5 space-y-1">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+        <div class="sr-auth-field">
+            <label for="password">New password</label>
 
-        <form method="POST" action="{{ route('password.update') }}" class="space-y-4">
-            @csrf
-
-            <input type="hidden" name="token" value="{{ $token }}">
-
-            <div>
-                <label for="email" class="block text-sm font-medium text-slate-700 mb-1">
-                    Email address
-                </label>
-
-                <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    value="{{ old('email', $email) }}"
-                    required
-                    autocomplete="email"
-                    class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-600"
-                    placeholder="you@example.com"
-                >
-            </div>
-
-            <div>
-                <label for="password" class="block text-sm font-medium text-slate-700 mb-1">
-                    New password
-                </label>
-
+            <div class="sr-password-wrapper">
                 <input
                     type="password"
                     id="password"
@@ -70,16 +45,35 @@
                     required
                     minlength="8"
                     autocomplete="new-password"
-                    class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-600"
                     placeholder="Enter your new password"
+                    data-password-field
                 >
+
+                <button
+                    type="button"
+                    class="sr-password-toggle"
+                    data-password-toggle="password"
+                    aria-label="Show password"
+                    aria-pressed="false"
+                >
+                    <svg class="sr-eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    <svg class="sr-eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m3 3 18 18"/>
+                        <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+                        <path d="M9.9 5.2A11 11 0 0 1 12 5c6.4 0 10 7 10 7a15 15 0 0 1-3 3.8"/>
+                        <path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.2 0 2.3-.2 3.3-.6"/>
+                    </svg>
+                </button>
             </div>
+        </div>
 
-            <div>
-                <label for="password_confirmation" class="block text-sm font-medium text-slate-700 mb-1">
-                    Confirm new password
-                </label>
+        <div class="sr-auth-field">
+            <label for="password_confirmation">Confirm new password</label>
 
+            <div class="sr-password-wrapper">
                 <input
                     type="password"
                     id="password_confirmation"
@@ -87,25 +81,38 @@
                     required
                     minlength="8"
                     autocomplete="new-password"
-                    class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-600"
                     placeholder="Confirm your new password"
+                    data-password-field
                 >
+
+                <button
+                    type="button"
+                    class="sr-password-toggle"
+                    data-password-toggle="password_confirmation"
+                    aria-label="Show password"
+                    aria-pressed="false"
+                >
+                    <svg class="sr-eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    <svg class="sr-eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m3 3 18 18"/>
+                        <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+                        <path d="M9.9 5.2A11 11 0 0 1 12 5c6.4 0 10 7 10 7a15 15 0 0 1-3 3.8"/>
+                        <path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.2 0 2.3-.2 3.3-.6"/>
+                    </svg>
+                </button>
             </div>
+        </div>
 
-            <button
-                type="submit"
-                class="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-3 rounded-lg transition"
-            >
-                Reset Password
-            </button>
-        </form>
+        <button type="submit" class="sr-auth-submit">
+            Reset Password
+        </button>
+    </form>
 
-        <p class="text-center text-sm mt-6">
-            <a href="{{ route('login') }}" class="text-blue-700 font-semibold hover:underline">
-                ← Back to Login
-            </a>
-        </p>
+    <a href="{{ route('login') }}" class="sr-auth-back">
+        ← Back to Login
+    </a>
 
-    </main>
-</body>
-</html>
+@endsection

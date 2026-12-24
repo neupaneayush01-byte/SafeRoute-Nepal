@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -21,12 +22,25 @@ class AuthController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'phone' => [
+                'required',
+                'string',
+                'max:20',
+                'regex:/^\+?[0-9\s\-()]{7,20}$/',
+                'unique:users,phone',
+            ],
+            'password' => [
+                'required',
+                'string',
+                Password::min(8)->mixedCase()->numbers()->symbols(),
+                'confirmed',
+            ],
         ]);
 
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
+            'phone' => $validated['phone'],
             'password' => $validated['password'],
         ]);
 
@@ -34,7 +48,6 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        // Generate and send the verification link and OTP.
         $emailVerification->sendVerificationNotification($request, $user);
 
         return redirect()->route('verification.notice')

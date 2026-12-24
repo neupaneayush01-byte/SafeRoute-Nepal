@@ -4,12 +4,10 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password as PasswordRule;
 
 class ProfileController extends Controller
 {
-    /**
-     * Display the authenticated user's profile.
-     */
     public function show(Request $request)
     {
         $user = $request->user();
@@ -17,9 +15,6 @@ class ProfileController extends Controller
         return view('profile.show', compact('user'));
     }
 
-    /**
-     * Update the authenticated user's profile information.
-     */
     public function update(
         Request $request,
         EmailVerificationController $emailVerification
@@ -35,12 +30,20 @@ class ProfileController extends Controller
                 'max:255',
                 Rule::unique('users', 'email')->ignore($user->id),
             ],
+            'phone' => [
+                'required',
+                'string',
+                'max:20',
+                'regex:/^\+?[0-9\s\-()]{7,20}$/',
+                Rule::unique('users', 'phone')->ignore($user->id),
+            ],
         ]);
 
         $emailChanged = $user->email !== $validated['email'];
 
         $user->name = $validated['name'];
         $user->email = $validated['email'];
+        $user->phone = $validated['phone'];
 
         if ($emailChanged) {
             $user->email_verified_at = null;
@@ -63,9 +66,6 @@ class ProfileController extends Controller
             ->with('success', 'Your profile has been updated successfully.');
     }
 
-    /**
-     * Change the authenticated user's password.
-     */
     public function updatePassword(Request $request)
     {
         $validated = $request->validate([
@@ -76,7 +76,7 @@ class ProfileController extends Controller
             'password' => [
                 'required',
                 'string',
-                'min:8',
+                PasswordRule::min(8)->mixedCase()->numbers()->symbols(),
                 'confirmed',
             ],
         ]);
