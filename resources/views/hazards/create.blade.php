@@ -45,7 +45,9 @@
         {{-- Hazard report form --}}
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8">
 
-            <form action="{{ route('hazards.store') }}" method="POST">
+            <form action="{{ route('hazards.store') }}"
+                  method="POST"
+                  enctype="multipart/form-data">
                 @csrf
 
                 {{-- Hazard category --}}
@@ -102,7 +104,6 @@
                         Use your current location to automatically fill in the coordinates, or enter them manually.
                     </p>
 
-                    {{-- Automatic location button --}}
                     <button
                         type="button"
                         id="get-location"
@@ -111,7 +112,6 @@
                         Use My Current Location
                     </button>
 
-                    {{-- Location status message --}}
                     <p
                         id="location-message"
                         class="text-sm mb-4"
@@ -119,7 +119,6 @@
                         aria-live="polite"
                     ></p>
 
-                    {{-- Latitude and longitude --}}
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
                         <div>
@@ -163,6 +162,82 @@
                     </div>
                 </div>
 
+                {{-- Hazard evidence images --}}
+                <div class="mb-8">
+                    <h2 class="text-sm font-semibold text-[#092B46] mb-2">
+                        Hazard Evidence Photos
+                        <span class="text-gray-500 font-normal">(Optional)</span>
+                    </h2>
+
+                    <p class="text-sm text-gray-500 mb-4">
+                        Take photos of the hazard using your camera or select existing images from your device.
+                        You can upload up to 5 images, with a maximum size of 5 MB each.
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                        {{-- Camera capture --}}
+                        <label
+                            for="camera-input"
+                            class="cursor-pointer flex items-center justify-center gap-2 border-2 border-dashed border-[#006B5A] rounded-lg p-4 text-[#006B5A] font-semibold hover:bg-green-50 transition"
+                        >
+                            <span>📷</span>
+                            <span>Take a Photo</span>
+                        </label>
+
+                        <input
+                            type="file"
+                            id="camera-input"
+                            accept="image/jpeg,image/png,image/webp"
+                            capture="environment"
+                            class="hidden"
+                        >
+
+                        {{-- Gallery selection --}}
+                        <label
+                            for="gallery-input"
+                            class="cursor-pointer flex items-center justify-center gap-2 border-2 border-dashed border-gray-300 rounded-lg p-4 text-gray-700 font-semibold hover:bg-gray-50 transition"
+                        >
+                            <span>🖼️</span>
+                            <span>Choose from Gallery</span>
+                        </label>
+
+                        <input
+                            type="file"
+                            id="gallery-input"
+                            accept="image/jpeg,image/png,image/webp"
+                            multiple
+                            class="hidden"
+                        >
+
+                    </div>
+
+                    {{-- Actual upload input --}}
+                    <input
+                        type="file"
+                        id="media-input"
+                        name="media[]"
+                        accept="image/jpeg,image/png,image/webp"
+                        multiple
+                        class="hidden"
+                    >
+
+                    <p
+                        id="media-message"
+                        class="text-sm mt-3"
+                        role="status"
+                        aria-live="polite"
+                    >
+                        No photos selected.
+                    </p>
+
+                    {{-- Image preview area --}}
+                    <div
+                        id="media-preview"
+                        class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4"
+                    ></div>
+                </div>
+
                 {{-- Submit and cancel --}}
                 <div class="flex flex-col sm:flex-row gap-3 pt-4">
 
@@ -193,88 +268,237 @@
 </div>
 @endsection
 
-{{-- Automatic location capture --}}
+{{-- Location capture and media upload --}}
 @push('scripts')
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', function () {
 
-        const locationButton = document.getElementById('get-location');
-        const locationMessage = document.getElementById('location-message');
-        const latitudeInput = document.getElementById('latitude');
-        const longitudeInput = document.getElementById('longitude');
+    // ------------------------------------
+    // Automatic location capture
+    // ------------------------------------
 
-        locationButton.addEventListener('click', function () {
+    const locationButton = document.getElementById('get-location');
+    const locationMessage = document.getElementById('location-message');
+    const latitudeInput = document.getElementById('latitude');
+    const longitudeInput = document.getElementById('longitude');
 
-            // Check browser geolocation support
-            if (!navigator.geolocation) {
+    locationButton.addEventListener('click', function () {
+
+        if (!navigator.geolocation) {
+            locationMessage.textContent =
+                'Your browser does not support location detection. Please enter coordinates manually.';
+
+            locationMessage.className = 'text-sm mb-4 text-red-600';
+            return;
+        }
+
+        locationButton.disabled = true;
+        locationButton.textContent = 'Getting your location...';
+
+        locationMessage.textContent =
+            'Please allow location access in your browser.';
+
+        locationMessage.className = 'text-sm mb-4 text-gray-600';
+
+        navigator.geolocation.getCurrentPosition(
+
+            function (position) {
+
+                latitudeInput.value = position.coords.latitude;
+                longitudeInput.value = position.coords.longitude;
+
                 locationMessage.textContent =
-                    'Your browser does not support location detection. Please enter coordinates manually.';
+                    'Location captured successfully! You can still edit the coordinates manually.';
 
+                locationMessage.className =
+                    'text-sm mb-4 text-green-600';
+
+                locationButton.disabled = false;
+                locationButton.textContent = 'Use My Current Location';
+            },
+
+            function (error) {
+
+                let message =
+                    'Unable to retrieve your location. Please enter coordinates manually.';
+
+                if (error.code === error.PERMISSION_DENIED) {
+                    message =
+                        'Location permission was denied. Please allow location access or enter coordinates manually.';
+                } else if (error.code === error.POSITION_UNAVAILABLE) {
+                    message =
+                        'Your current location is unavailable. Please try again or enter coordinates manually.';
+                } else if (error.code === error.TIMEOUT) {
+                    message =
+                        'Location request timed out. Please try again.';
+                }
+
+                locationMessage.textContent = message;
                 locationMessage.className = 'text-sm mb-4 text-red-600';
+
+                locationButton.disabled = false;
+                locationButton.textContent = 'Use My Current Location';
+            },
+
+            {
+                enableHighAccuracy: true,
+                timeout: 15000,
+                maximumAge: 0
+            }
+        );
+    });
+
+
+    // ------------------------------------
+    // Hazard evidence image uploads
+    // ------------------------------------
+
+    const cameraInput = document.getElementById('camera-input');
+    const galleryInput = document.getElementById('gallery-input');
+    const mediaInput = document.getElementById('media-input');
+    const mediaPreview = document.getElementById('media-preview');
+    const mediaMessage = document.getElementById('media-message');
+    const reportForm = mediaInput.closest('form');
+
+    const maxFiles = 5;
+    const maxFileSize = 5 * 1024 * 1024;
+
+    const allowedTypes = [
+        'image/jpeg',
+        'image/png',
+        'image/webp'
+    ];
+
+    let selectedFiles = [];
+    let previewUrls = [];
+
+    function updateMediaInput() {
+
+        const dataTransfer = new DataTransfer();
+
+        selectedFiles.forEach(function (file) {
+            dataTransfer.items.add(file);
+        });
+
+        mediaInput.files = dataTransfer.files;
+
+        mediaPreview.innerHTML = '';
+
+        previewUrls.forEach(function (url) {
+            URL.revokeObjectURL(url);
+        });
+
+        previewUrls = [];
+
+        selectedFiles.forEach(function (file, index) {
+
+            const imageUrl = URL.createObjectURL(file);
+            previewUrls.push(imageUrl);
+
+            const previewContainer = document.createElement('div');
+
+            previewContainer.className =
+                'relative rounded-lg overflow-hidden border border-gray-200';
+
+            const image = document.createElement('img');
+
+            image.src = imageUrl;
+            image.alt = 'Selected hazard evidence photo';
+            image.className = 'w-full h-32 object-cover';
+
+            const removeButton = document.createElement('button');
+
+            removeButton.type = 'button';
+            removeButton.textContent = 'Remove';
+            removeButton.className =
+                'w-full text-sm text-red-600 font-semibold py-2 bg-white hover:bg-red-50';
+
+            removeButton.addEventListener('click', function () {
+
+                selectedFiles.splice(index, 1);
+
+                updateMediaInput();
+            });
+
+            previewContainer.appendChild(image);
+            previewContainer.appendChild(removeButton);
+
+            mediaPreview.appendChild(previewContainer);
+        });
+
+        if (selectedFiles.length === 0) {
+            mediaMessage.textContent = 'No photos selected.';
+            mediaMessage.className = 'text-sm mt-3 text-gray-500';
+        } else {
+            mediaMessage.textContent =
+                selectedFiles.length + ' of ' + maxFiles + ' photos selected.';
+
+            mediaMessage.className = 'text-sm mt-3 text-green-700';
+        }
+    }
+
+    function addFiles(files) {
+
+        let rejectedCount = 0;
+
+        Array.from(files).forEach(function (file) {
+
+            if (!allowedTypes.includes(file.type)) {
+                rejectedCount++;
                 return;
             }
 
-            // Disable button while retrieving location
-            locationButton.disabled = true;
-            locationButton.textContent = 'Getting your location...';
+            if (file.size > maxFileSize) {
+                rejectedCount++;
+                return;
+            }
 
-            locationMessage.textContent =
-                'Please allow location access in your browser.';
+            if (selectedFiles.length >= maxFiles) {
+                rejectedCount++;
+                return;
+            }
 
-            locationMessage.className = 'text-sm mb-4 text-gray-600';
+            selectedFiles.push(file);
+        });
 
-            // Request current geographical coordinates
-            navigator.geolocation.getCurrentPosition(
+        updateMediaInput();
 
-                // Successful location retrieval
-                function (position) {
+        if (rejectedCount > 0) {
+            mediaMessage.textContent =
+                rejectedCount + ' file(s) were not added. Check the image format, 5 MB size limit and maximum of 5 images.';
 
-                    latitudeInput.value = position.coords.latitude;
-                    longitudeInput.value = position.coords.longitude;
+            mediaMessage.className = 'text-sm mt-3 text-red-600';
+        }
+    }
 
-                    locationMessage.textContent =
-                        'Location captured successfully! You can still edit the coordinates manually.';
+    cameraInput.addEventListener('change', function () {
+        addFiles(cameraInput.files);
+        cameraInput.value = '';
+    });
 
-                    locationMessage.className =
-                        'text-sm mb-4 text-green-600';
+    galleryInput.addEventListener('change', function () {
+        addFiles(galleryInput.files);
+        galleryInput.value = '';
+    });
 
-                    locationButton.disabled = false;
-                    locationButton.textContent = 'Use My Current Location';
-                },
+    reportForm.addEventListener('submit', function (event) {
 
-                // Location retrieval error
-                function (error) {
+        if (selectedFiles.length > maxFiles) {
+            event.preventDefault();
 
-                    let message =
-                        'Unable to retrieve your location. Please enter coordinates manually.';
+            mediaMessage.textContent =
+                'You can upload a maximum of 5 images.';
 
-                    if (error.code === error.PERMISSION_DENIED) {
-                        message =
-                            'Location permission was denied. Please allow location access or enter coordinates manually.';
-                    } else if (error.code === error.POSITION_UNAVAILABLE) {
-                        message =
-                            'Your current location is unavailable. Please try again or enter coordinates manually.';
-                    } else if (error.code === error.TIMEOUT) {
-                        message =
-                            'Location request timed out. Please try again.';
-                    }
+            mediaMessage.className = 'text-sm mt-3 text-red-600';
+        }
+    });
 
-                    locationMessage.textContent = message;
-                    locationMessage.className =
-                        'text-sm mb-4 text-red-600';
-
-                    locationButton.disabled = false;
-                    locationButton.textContent = 'Use My Current Location';
-                },
-
-                // Location settings
-                {
-                    enableHighAccuracy: true,
-                    timeout: 15000,
-                    maximumAge: 0
-                }
-            );
+    window.addEventListener('beforeunload', function () {
+        previewUrls.forEach(function (url) {
+            URL.revokeObjectURL(url);
         });
     });
+
+});
 </script>
 @endpush
