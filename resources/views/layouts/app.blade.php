@@ -5,13 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#092B46">
 
+    @include('partials.favicon')
+
     <title>@yield('title', 'SafeRoute Nepal')</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     @stack('styles')
 </head>
-
 <body class="min-h-screen bg-[#F7FAF9]">
 
     @auth

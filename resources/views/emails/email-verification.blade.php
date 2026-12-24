@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    @include('partials.favicon')
     <title>Verify Your Email - SafeRoute Nepal</title>
 </head>
 <body style="margin:0; padding:30px 15px; background-color:#f3f4f6; font-family:Arial, Helvetica, sans-serif; color:#1f2937;">
