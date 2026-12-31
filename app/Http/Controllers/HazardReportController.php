@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Throwable;
@@ -35,15 +37,22 @@ class HazardReportController extends Controller
                 'min:10',
                 'max:2000',
             ],
+            'location_name' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
             'latitude' => [
-                'required',
+                'nullable',
                 'numeric',
                 'between:-90,90',
+                'required_with:longitude',
             ],
             'longitude' => [
-                'required',
+                'nullable',
                 'numeric',
                 'between:-180,180',
+                'required_with:latitude',
             ],
             'media' => [
                 'nullable',
@@ -66,14 +75,15 @@ class HazardReportController extends Controller
                 $validated,
                 &$storedFiles
             ) {
-                // Create the hazard report.
+                // Create the hazard report with its location details.
                 $hazardReport = $request->user()
                     ->hazardReports()
                     ->create([
                         'category' => $validated['category'],
                         'description' => $validated['description'],
-                        'latitude' => $validated['latitude'],
-                        'longitude' => $validated['longitude'],
+                        'location_name' => $validated['location_name'] ?? null,
+                        'latitude' => $validated['latitude'] ?? null,
+                        'longitude' => $validated['longitude'] ?? null,
                     ]);
 
                 // Store uploaded images and their metadata.
@@ -100,7 +110,7 @@ class HazardReportController extends Controller
                 }
             });
         } catch (Throwable $exception) {
-            // Remove files if the database transaction fails.
+            // Remove uploaded files if the database transaction fails.
             if (!empty($storedFiles)) {
                 Storage::disk('public')->delete($storedFiles);
             }
@@ -117,5 +127,72 @@ class HazardReportController extends Controller
         return redirect()
             ->route('hazards.create')
             ->with('success', 'Your hazard report has been submitted successfully.');
+    }
+
+    /**
+     * Convert GPS coordinates into a readable location using LocationIQ.
+     */
+    public function reverseGeocode(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'latitude' => [
+                'required',
+                'numeric',
+                'between:-90,90',
+            ],
+            'longitude' => [
+                'required',
+                'numeric',
+                'between:-180,180',
+            ],
+        ]);
+
+        $apiKey = config('services.locationiq.key');
+
+        if (!$apiKey) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Location lookup is currently unavailable.',
+            ], 503);
+        }
+
+        try {
+            $response = Http::acceptJson()
+                ->timeout(8)
+                ->get('https://us1.locationiq.com/v1/reverse', [
+                    'key' => $apiKey,
+                    'lat' => $validated['latitude'],
+                    'lon' => $validated['longitude'],
+                    'format' => 'json',
+                ]);
+
+            if (!$response->successful()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Could not identify this location. You can enter its name manually.',
+                ], 502);
+            }
+
+            $locationName = $response->json('display_name');
+
+            if (!is_string($locationName) || trim($locationName) === '') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'No readable location name was found. You can enter it manually.',
+                ], 404);
+            }
+
+            return response()->json([
+                'success' => true,
+                'location_name' => $locationName,
+            ]);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Location lookup failed. Your GPS coordinates are still available.',
+            ], 503);
+        }
     }
 }

@@ -136,4 +136,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ])->name('admin.users.update-status');
 
     });
+    Route::post('/hazards/reverse-geocode', [
+    HazardReportController::class,
+    'reverseGeocode',
+])->name('hazards.reverse-geocode');
 });

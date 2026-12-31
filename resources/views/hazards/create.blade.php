@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Report a Hazard | SafeRoute Nepal')
@@ -95,22 +96,56 @@
                 </div>
 
                 {{-- Hazard location --}}
-                <div class="mb-6">
+                <div class="mb-8">
                     <h2 class="text-sm font-semibold text-[#092B46] mb-2">
-                        Hazard Location <span class="text-red-500">*</span>
+                        Hazard Location
+                        <span class="text-gray-500 font-normal">(Optional)</span>
                     </h2>
 
                     <p class="text-sm text-gray-500 mb-4">
-                        Use your current location to automatically fill in the coordinates, or enter them manually.
+                        Enter a location name manually or capture your current GPS location.
+                        GPS readings must achieve an estimated accuracy of 50 metres or better.
                     </p>
 
-                    <button
-                        type="button"
-                        id="get-location"
-                        class="mb-4 inline-flex items-center bg-[#006B5A] hover:bg-[#005447] disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-2 px-4 rounded-lg transition duration-200"
-                    >
-                        Use My Current Location
-                    </button>
+                    {{-- Manual location name --}}
+                    <div class="mb-4">
+                        <label for="location_name" class="block text-sm font-medium text-gray-700 mb-2">
+                            Location Name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="location_name"
+                            name="location_name"
+                            maxlength="255"
+                            value="{{ old('location_name') }}"
+                            placeholder="Example: Near Pashupati HR, Kathmandu"
+                            class="w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-[#006B5A] focus:ring-[#006B5A]"
+                        >
+
+                        @error('location_name')
+                            <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    {{-- Location buttons --}}
+                    <div class="flex flex-wrap gap-3 mb-3">
+                        <button
+                            type="button"
+                            id="get-location"
+                            class="inline-flex items-center bg-[#006B5A] hover:bg-[#005447] disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-2 px-4 rounded-lg transition"
+                        >
+                            Use My Current Location
+                        </button>
+
+                        <button
+                            type="button"
+                            id="remove-location"
+                            class="inline-flex items-center border border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold py-2 px-4 rounded-lg transition"
+                        >
+                            Remove Location
+                        </button>
+                    </div>
 
                     <p
                         id="location-message"
@@ -119,6 +154,7 @@
                         aria-live="polite"
                     ></p>
 
+                    {{-- Latitude and longitude --}}
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
                         <div>
@@ -134,10 +170,13 @@
                                 step="any"
                                 min="-90"
                                 max="90"
-                                required
                                 placeholder="e.g. 27.7172"
                                 class="w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-[#006B5A] focus:ring-[#006B5A]"
                             >
+
+                            @error('latitude')
+                                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                            @enderror
                         </div>
 
                         <div>
@@ -153,10 +192,13 @@
                                 step="any"
                                 min="-180"
                                 max="180"
-                                required
                                 placeholder="e.g. 85.3240"
                                 class="w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-[#006B5A] focus:ring-[#006B5A]"
                             >
+
+                            @error('longitude')
+                                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                            @enderror
                         </div>
 
                     </div>
@@ -170,8 +212,9 @@
                     </h2>
 
                     <p class="text-sm text-gray-500 mb-4">
-                        Take photos of the hazard using your camera or select existing images from your device.
-                        You can upload up to 5 images, with a maximum size of 5 MB each.
+                        Take photos of the hazard using your camera or select existing images
+                        from your device. You can upload up to 5 images, with a maximum size
+                        of 5 MB each.
                     </p>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -231,7 +274,7 @@
                         No photos selected.
                     </p>
 
-                    {{-- Image preview area --}}
+                    {{-- Image previews --}}
                     <div
                         id="media-preview"
                         class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4"
@@ -243,14 +286,14 @@
 
                     <button
                         type="submit"
-                        class="flex-1 bg-[#006B5A] hover:bg-[#005447] text-white font-semibold py-3 px-6 rounded-lg transition duration-200"
+                        class="flex-1 bg-[#006B5A] hover:bg-[#005447] text-white font-semibold py-3 px-6 rounded-lg transition"
                     >
                         Submit Hazard Report
                     </button>
 
                     <a
                         href="{{ route('dashboard') }}"
-                        class="text-center border border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold py-3 px-6 rounded-lg transition duration-200"
+                        class="text-center border border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold py-3 px-6 rounded-lg transition"
                     >
                         Cancel
                     </a>
@@ -274,78 +317,212 @@
 document.addEventListener('DOMContentLoaded', function () {
 
     // ------------------------------------
-    // Automatic location capture
+    // Location capture and reverse geocoding
     // ------------------------------------
 
-    const locationButton = document.getElementById('get-location');
+    const locationName = document.getElementById('location_name');
+    const latitude = document.getElementById('latitude');
+    const longitude = document.getElementById('longitude');
+    const getLocationButton = document.getElementById('get-location');
+    const removeLocationButton = document.getElementById('remove-location');
     const locationMessage = document.getElementById('location-message');
-    const latitudeInput = document.getElementById('latitude');
-    const longitudeInput = document.getElementById('longitude');
 
-    locationButton.addEventListener('click', function () {
+    const reverseGeocodeUrl = @json(route('hazards.reverse-geocode'));
 
-        if (!navigator.geolocation) {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+
+    const MAX_ACCURACY_METRES = 50;
+    const MAX_WAIT_TIME = 30000;
+
+    let locationWatchId = null;
+    let locationTimeout = null;
+    let bestPosition = null;
+
+    function stopLocationTracking() {
+
+        if (locationWatchId !== null) {
+            navigator.geolocation.clearWatch(locationWatchId);
+            locationWatchId = null;
+        }
+
+        if (locationTimeout !== null) {
+            clearTimeout(locationTimeout);
+            locationTimeout = null;
+        }
+
+        getLocationButton.disabled = false;
+    }
+
+    async function findLocationName(lat, lon) {
+
+        locationMessage.textContent =
+            'GPS captured successfully. Finding the readable location name...';
+
+        try {
+
+            const response = await fetch(reverseGeocodeUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken
+                },
+                body: JSON.stringify({
+                    latitude: lat,
+                    longitude: lon
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || 'Location lookup failed.');
+            }
+
+            if (!locationName.value.trim()) {
+                locationName.value = data.location_name;
+            }
+
             locationMessage.textContent =
-                'Your browser does not support location detection. Please enter coordinates manually.';
+                'GPS accuracy: approximately 50 metres or better. Location name identified. You can edit it manually.';
 
-            locationMessage.className = 'text-sm mb-4 text-red-600';
+            locationMessage.className = 'text-sm mb-4 text-green-600';
+
+        } catch (error) {
+
+            locationMessage.textContent =
+                'GPS coordinates were captured accurately, but the location name could not be identified. Please enter it manually.';
+
+            locationMessage.className = 'text-sm mb-4 text-amber-600';
+
+            console.error('Reverse geocoding error:', error);
+        }
+    }
+
+    function acceptPosition(position) {
+
+        stopLocationTracking();
+
+        const lat = position.coords.latitude;
+        const lon = position.coords.longitude;
+        const accuracy = position.coords.accuracy;
+
+        latitude.value = lat;
+        longitude.value = lon;
+
+        locationMessage.textContent =
+            'GPS accuracy: ±' + Math.round(accuracy) +
+            ' metres. Looking up the location name...';
+
+        findLocationName(lat, lon);
+    }
+
+    function finishTracking() {
+
+        stopLocationTracking();
+
+        if (bestPosition && bestPosition.coords.accuracy <= MAX_ACCURACY_METRES) {
+            acceptPosition(bestPosition);
             return;
         }
 
-        locationButton.disabled = true;
-        locationButton.textContent = 'Getting your location...';
+        locationMessage.textContent =
+            'Could not achieve GPS accuracy within 50 metres. Try again outdoors or enter the location manually. No new coordinates were saved.';
+
+        locationMessage.className = 'text-sm mb-4 text-red-600';
+    }
+
+    getLocationButton.addEventListener('click', function () {
+
+        if (!navigator.geolocation) {
+
+            locationMessage.textContent =
+                'Your browser does not support location detection. Please enter the location manually.';
+
+            locationMessage.className = 'text-sm mb-4 text-red-600';
+
+            return;
+        }
+
+        stopLocationTracking();
+
+        bestPosition = null;
+
+        getLocationButton.disabled = true;
 
         locationMessage.textContent =
-            'Please allow location access in your browser.';
+            'Improving GPS accuracy. Please wait and keep this page open...';
 
         locationMessage.className = 'text-sm mb-4 text-gray-600';
 
-        navigator.geolocation.getCurrentPosition(
+        locationWatchId = navigator.geolocation.watchPosition(
 
             function (position) {
 
-                latitudeInput.value = position.coords.latitude;
-                longitudeInput.value = position.coords.longitude;
+                if (
+                    !bestPosition ||
+                    position.coords.accuracy < bestPosition.coords.accuracy
+                ) {
+                    bestPosition = position;
+                }
+
+                const accuracy = position.coords.accuracy;
 
                 locationMessage.textContent =
-                    'Location captured successfully! You can still edit the coordinates manually.';
+                    'Current estimated GPS accuracy: ±' +
+                    Math.round(accuracy) + ' metres. Target: 50 metres or better.';
 
-                locationMessage.className =
-                    'text-sm mb-4 text-green-600';
-
-                locationButton.disabled = false;
-                locationButton.textContent = 'Use My Current Location';
+                if (accuracy <= MAX_ACCURACY_METRES) {
+                    acceptPosition(position);
+                }
             },
 
             function (error) {
 
+                stopLocationTracking();
+
                 let message =
-                    'Unable to retrieve your location. Please enter coordinates manually.';
+                    'Unable to get your location. Please enter it manually.';
 
                 if (error.code === error.PERMISSION_DENIED) {
                     message =
-                        'Location permission was denied. Please allow location access or enter coordinates manually.';
+                        'Location permission was denied. Allow location access or enter your location manually.';
                 } else if (error.code === error.POSITION_UNAVAILABLE) {
                     message =
-                        'Your current location is unavailable. Please try again or enter coordinates manually.';
+                        'Your current location is unavailable. Please try again or enter it manually.';
                 } else if (error.code === error.TIMEOUT) {
                     message =
-                        'Location request timed out. Please try again.';
+                        'The GPS request timed out. Please try again or enter it manually.';
                 }
 
                 locationMessage.textContent = message;
                 locationMessage.className = 'text-sm mb-4 text-red-600';
-
-                locationButton.disabled = false;
-                locationButton.textContent = 'Use My Current Location';
             },
 
             {
                 enableHighAccuracy: true,
-                timeout: 15000,
+                timeout: MAX_WAIT_TIME,
                 maximumAge: 0
             }
         );
+
+        locationTimeout = setTimeout(finishTracking, MAX_WAIT_TIME);
+    });
+
+    removeLocationButton.addEventListener('click', function () {
+
+        stopLocationTracking();
+
+        bestPosition = null;
+
+        locationName.value = '';
+        latitude.value = '';
+        longitude.value = '';
+
+        locationMessage.textContent =
+            'Location details cleared. You can still submit your hazard report.';
+
+        locationMessage.className = 'text-sm mb-4 text-gray-600';
     });
 
 
@@ -393,6 +570,7 @@ document.addEventListener('DOMContentLoaded', function () {
         selectedFiles.forEach(function (file, index) {
 
             const imageUrl = URL.createObjectURL(file);
+
             previewUrls.push(imageUrl);
 
             const previewContainer = document.createElement('div');
@@ -410,6 +588,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             removeButton.type = 'button';
             removeButton.textContent = 'Remove';
+
             removeButton.className =
                 'w-full text-sm text-red-600 font-semibold py-2 bg-white hover:bg-red-50';
 
@@ -427,9 +606,13 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         if (selectedFiles.length === 0) {
+
             mediaMessage.textContent = 'No photos selected.';
+
             mediaMessage.className = 'text-sm mt-3 text-gray-500';
+
         } else {
+
             mediaMessage.textContent =
                 selectedFiles.length + ' of ' + maxFiles + ' photos selected.';
 
@@ -464,26 +647,33 @@ document.addEventListener('DOMContentLoaded', function () {
         updateMediaInput();
 
         if (rejectedCount > 0) {
+
             mediaMessage.textContent =
-                rejectedCount + ' file(s) were not added. Check the image format, 5 MB size limit and maximum of 5 images.';
+                rejectedCount +
+                ' file(s) were not added. Check the image format, 5 MB size limit and maximum of 5 images.';
 
             mediaMessage.className = 'text-sm mt-3 text-red-600';
         }
     }
 
     cameraInput.addEventListener('change', function () {
+
         addFiles(cameraInput.files);
+
         cameraInput.value = '';
     });
 
     galleryInput.addEventListener('change', function () {
+
         addFiles(galleryInput.files);
+
         galleryInput.value = '';
     });
 
     reportForm.addEventListener('submit', function (event) {
 
         if (selectedFiles.length > maxFiles) {
+
             event.preventDefault();
 
             mediaMessage.textContent =
@@ -494,6 +684,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     window.addEventListener('beforeunload', function () {
+
         previewUrls.forEach(function (url) {
             URL.revokeObjectURL(url);
         });
