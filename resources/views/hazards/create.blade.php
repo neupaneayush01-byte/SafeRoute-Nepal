@@ -3,278 +3,408 @@
 @section('title', 'Report a Hazard | SafeRoute Nepal')
 
 @section('content')
-<div class="min-h-screen py-10 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-3xl mx-auto">
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-7">
 
-        {{-- Page heading --}}
-        <div class="mb-8">
-            <a href="{{ route('dashboard') }}"
-               class="inline-flex items-center text-sm font-medium text-[#006B5A] hover:underline mb-4">
-                &larr; Back to Dashboard
-            </a>
-
-            <h1 class="text-3xl font-bold text-[#092B46]">
-                Report a Hazard
-            </h1>
-
-            <p class="mt-2 text-gray-600">
-                Help keep Nepal's roads safer by reporting hazards in your area.
-            </p>
-        </div>
-
-        {{-- Success message --}}
-        @if (session('success'))
-            <div class="mb-6 rounded-lg bg-green-50 border border-green-200 p-4 text-green-800">
-                {{ session('success') }}
+            <div class="mb-4">
+                <a href="{{ route('dashboard') }}" class="text-decoration-none">
+                    &larr; Back to Dashboard
+                </a>
             </div>
-        @endif
 
-        {{-- Validation errors --}}
-        @if ($errors->any())
-            <div class="mb-6 rounded-lg bg-red-50 border border-red-200 p-4 text-red-700">
-                <p class="font-semibold mb-2">Please correct the following errors:</p>
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
 
-                <ul class="list-disc list-inside space-y-1 text-sm">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
-        {{-- Hazard report form --}}
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8">
-
-            <form action="{{ route('hazards.store') }}" method="POST">
-                @csrf
-
-                {{-- Hazard category --}}
-                <div class="mb-6">
-                    <label for="category" class="block text-sm font-semibold text-[#092B46] mb-2">
-                        Hazard Category <span class="text-red-500">*</span>
-                    </label>
-
-                    <select
-                        id="category"
-                        name="category"
-                        required
-                        class="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-700 focus:border-[#006B5A] focus:ring-[#006B5A]"
-                    >
-                        <option value="">Select a hazard category</option>
-                        <option value="road_damage" @selected(old('category') === 'road_damage')>Road Damage</option>
-                        <option value="landslide" @selected(old('category') === 'landslide')>Landslide</option>
-                        <option value="flooding" @selected(old('category') === 'flooding')>Flooding</option>
-                        <option value="road_blockage" @selected(old('category') === 'road_blockage')>Road Blockage</option>
-                        <option value="accident" @selected(old('category') === 'accident')>Accident</option>
-                        <option value="other" @selected(old('category') === 'other')>Other</option>
-                    </select>
-                </div>
-
-                {{-- Hazard description --}}
-                <div class="mb-6">
-                    <label for="description" class="block text-sm font-semibold text-[#092B46] mb-2">
-                        Hazard Description <span class="text-red-500">*</span>
-                    </label>
-
-                    <textarea
-                        id="description"
-                        name="description"
-                        rows="5"
-                        required
-                        minlength="10"
-                        maxlength="2000"
-                        placeholder="Describe the hazard, its severity, and any details that may help other road users..."
-                        class="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-700 focus:border-[#006B5A] focus:ring-[#006B5A]"
-                    >{{ old('description') }}</textarea>
-
-                    <p class="mt-2 text-xs text-gray-500">
-                        Provide at least 10 characters and no more than 2000 characters.
-                    </p>
-                </div>
-
-                {{-- Hazard location --}}
-                <div class="mb-6">
-                    <h2 class="text-sm font-semibold text-[#092B46] mb-2">
-                        Hazard Location <span class="text-red-500">*</span>
+                    <h2 class="mb-2" style="color: #092B46;">
+                        Report a Hazard
                     </h2>
 
-                    <p class="text-sm text-gray-500 mb-4">
-                        Use your current location to automatically fill in the coordinates, or enter them manually.
+                    <p class="text-muted mb-4">
+                        Help make journeys safer by reporting road hazards
+                        and dangerous conditions.
                     </p>
 
-                    {{-- Automatic location button --}}
-                    <button
-                        type="button"
-                        id="get-location"
-                        class="mb-4 inline-flex items-center bg-[#006B5A] hover:bg-[#005447] disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-2 px-4 rounded-lg transition duration-200"
-                    >
-                        Use My Current Location
-                    </button>
+                    @if (session('success'))
+                        <div class="alert alert-success" role="alert">
+                            {{ session('success') }}
+                        </div>
+                    @endif
 
-                    {{-- Location status message --}}
-                    <p
-                        id="location-message"
-                        class="text-sm mb-4"
-                        role="status"
-                        aria-live="polite"
-                    ></p>
+                    @if ($errors->any())
+                        <div class="alert alert-danger" role="alert">
+                            Please check the form and correct the highlighted errors.
+                        </div>
+                    @endif
 
-                    {{-- Latitude and longitude --}}
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <form method="POST" action="{{ route('hazards.store') }}">
+                        @csrf
 
-                        <div>
-                            <label for="latitude" class="block text-sm font-medium text-gray-700 mb-2">
-                                Latitude
+                        {{-- Hazard Category --}}
+                        <div class="mb-4">
+                            <label for="category" class="form-label fw-semibold">
+                                Hazard Category
+                                <span class="text-danger">*</span>
                             </label>
 
-                            <input
-                                type="number"
-                                id="latitude"
-                                name="latitude"
-                                value="{{ old('latitude') }}"
-                                step="any"
-                                min="-90"
-                                max="90"
-                                required
-                                placeholder="e.g. 27.7172"
-                                class="w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-[#006B5A] focus:ring-[#006B5A]"
-                            >
+                            <select id="category" name="category" class="form-select" required>
+                                <option value="">Select a hazard category</option>
+
+                                @foreach ([
+                                    'road_damage' => 'Road Damage',
+                                    'landslide' => 'Landslide',
+                                    'flooding' => 'Flooding',
+                                    'road_blockage' => 'Road Blockage',
+                                    'accident' => 'Accident',
+                                    'other' => 'Other',
+                                ] as $value => $label)
+                                    <option value="{{ $value }}"
+                                        {{ old('category') == $value ? 'selected' : '' }}>
+                                        {{ $label }}
+                                    </option>
+                                @endforeach
+                            </select>
+
+                            @error('category')
+                                <small class="text-danger">{{ $message }}</small>
+                            @enderror
                         </div>
 
-                        <div>
-                            <label for="longitude" class="block text-sm font-medium text-gray-700 mb-2">
-                                Longitude
+                        {{-- Hazard Description --}}
+                        <div class="mb-4">
+                            <label for="description" class="form-label fw-semibold">
+                                Description
+                                <span class="text-danger">*</span>
                             </label>
 
-                            <input
-                                type="number"
-                                id="longitude"
-                                name="longitude"
-                                value="{{ old('longitude') }}"
-                                step="any"
-                                min="-180"
-                                max="180"
+                            <textarea
+                                id="description"
+                                name="description"
+                                class="form-control"
+                                rows="5"
+                                minlength="10"
+                                maxlength="2000"
                                 required
-                                placeholder="e.g. 85.3240"
-                                class="w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-[#006B5A] focus:ring-[#006B5A]"
-                            >
+                                placeholder="Describe the hazard, its condition and any important details..."
+                            >{{ old('description') }}</textarea>
+
+                            <small class="text-muted">
+                                Minimum 10 characters and maximum 2000 characters.
+                            </small>
+
+                            @error('description')
+                                <small class="text-danger d-block">{{ $message }}</small>
+                            @enderror
                         </div>
 
-                    </div>
+                        {{-- Hazard Location --}}
+                        <div class="mb-4">
+                            <label for="location_name" class="form-label fw-semibold">
+                                Hazard Location
+                                <span class="text-muted fw-normal">(Optional)</span>
+                            </label>
+
+                            <p class="text-muted small">
+                                Enter a location name manually or capture your GPS
+                                location. GPS readings must report an estimated
+                                accuracy of 50 metres or better.
+                            </p>
+
+                            <input
+                                type="text"
+                                id="location_name"
+                                name="location_name"
+                                class="form-control"
+                                maxlength="255"
+                                value="{{ old('location_name') }}"
+                                placeholder="Example: Near Pashupati HR, Kathmandu"
+                            >
+
+                            @error('location_name')
+                                <small class="text-danger d-block">{{ $message }}</small>
+                            @enderror
+
+                            <div class="d-flex flex-wrap gap-2 mt-3">
+                                <button
+                                    type="button"
+                                    id="get-location"
+                                    class="btn btn-success"
+                                    style="background-color: #006B5A; border-color: #006B5A;"
+                                >
+                                    Use My Current Location
+                                </button>
+
+                                <button
+                                    type="button"
+                                    id="remove-location"
+                                    class="btn btn-outline-secondary"
+                                >
+                                    Remove Location
+                                </button>
+                            </div>
+
+                            <p
+                                id="location-message"
+                                class="small mt-2 mb-2"
+                                aria-live="polite"
+                            ></p>
+
+                            {{-- Latitude --}}
+                            <div class="mt-3">
+                                <label for="latitude" class="form-label">
+                                    Latitude
+                                </label>
+
+                                <input
+                                    type="number"
+                                    id="latitude"
+                                    name="latitude"
+                                    class="form-control"
+                                    step="any"
+                                    min="-90"
+                                    max="90"
+                                    value="{{ old('latitude') }}"
+                                    placeholder="GPS latitude"
+                                >
+
+                                @error('latitude')
+                                    <small class="text-danger d-block">{{ $message }}</small>
+                                @enderror
+                            </div>
+
+                            {{-- Longitude --}}
+                            <div class="mt-3">
+                                <label for="longitude" class="form-label">
+                                    Longitude
+                                </label>
+
+                                <input
+                                    type="number"
+                                    id="longitude"
+                                    name="longitude"
+                                    class="form-control"
+                                    step="any"
+                                    min="-180"
+                                    max="180"
+                                    value="{{ old('longitude') }}"
+                                    placeholder="GPS longitude"
+                                >
+
+                                @error('longitude')
+                                    <small class="text-danger d-block">{{ $message }}</small>
+                                @enderror
+                            </div>
+                        </div>
+
+                        {{-- Submit --}}
+                        <div class="d-flex flex-wrap gap-2">
+                            <button
+                                type="submit"
+                                class="btn btn-success px-4"
+                                style="background-color: #006B5A; border-color: #006B5A;"
+                            >
+                                Submit Hazard Report
+                            </button>
+
+                            <a href="{{ route('dashboard') }}" class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+                        </div>
+
+                    </form>
                 </div>
+            </div>
 
-                {{-- Submit and cancel --}}
-                <div class="flex flex-col sm:flex-row gap-3 pt-4">
+            <p class="text-center text-muted small mt-3">
+                SafeRoute Nepal — Safer journeys, brighter tomorrows.
+            </p>
 
-                    <button
-                        type="submit"
-                        class="flex-1 bg-[#006B5A] hover:bg-[#005447] text-white font-semibold py-3 px-6 rounded-lg transition duration-200"
-                    >
-                        Submit Hazard Report
-                    </button>
-
-                    <a
-                        href="{{ route('dashboard') }}"
-                        class="text-center border border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold py-3 px-6 rounded-lg transition duration-200"
-                    >
-                        Cancel
-                    </a>
-
-                </div>
-
-            </form>
         </div>
-
-        <p class="text-center text-sm text-gray-500 mt-6">
-            Your report will initially be marked as pending verification.
-        </p>
-
     </div>
 </div>
 @endsection
 
-{{-- Automatic location capture --}}
 @push('scripts')
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', function () {
+    const locationName = document.getElementById('location_name');
+    const latitude = document.getElementById('latitude');
+    const longitude = document.getElementById('longitude');
+    const getLocationButton = document.getElementById('get-location');
+    const removeLocationButton = document.getElementById('remove-location');
+    const locationMessage = document.getElementById('location-message');
 
-        const locationButton = document.getElementById('get-location');
-        const locationMessage = document.getElementById('location-message');
-        const latitudeInput = document.getElementById('latitude');
-        const longitudeInput = document.getElementById('longitude');
+    const reverseGeocodeUrl = @json(route('hazards.reverse-geocode'));
+    const csrfToken = @json(csrf_token());
 
-        locationButton.addEventListener('click', function () {
+    const MAX_ACCURACY_METRES = 50;
+    const MAX_WAIT_TIME = 30000;
 
-            // Check browser geolocation support
-            if (!navigator.geolocation) {
-                locationMessage.textContent =
-                    'Your browser does not support location detection. Please enter coordinates manually.';
+    let locationWatchId = null;
+    let locationTimeout = null;
+    let bestPosition = null;
 
-                locationMessage.className = 'text-sm mb-4 text-red-600';
-                return;
+    function stopLocationTracking() {
+        if (locationWatchId !== null) {
+            navigator.geolocation.clearWatch(locationWatchId);
+            locationWatchId = null;
+        }
+
+        if (locationTimeout !== null) {
+            clearTimeout(locationTimeout);
+            locationTimeout = null;
+        }
+
+        getLocationButton.disabled = false;
+    }
+
+    async function findLocationName(lat, lon) {
+        locationMessage.textContent =
+            'GPS captured successfully. Finding the readable location name...';
+
+        try {
+            const response = await fetch(reverseGeocodeUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken
+                },
+                body: JSON.stringify({
+                    latitude: lat,
+                    longitude: lon
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || 'Location lookup failed.');
             }
 
-            // Disable button while retrieving location
-            locationButton.disabled = true;
-            locationButton.textContent = 'Getting your location...';
+            // Only fill the name automatically if the user has not
+            // already entered their own location name.
+            if (!locationName.value.trim()) {
+                locationName.value = data.location_name;
+            }
 
             locationMessage.textContent =
-                'Please allow location access in your browser.';
+                'GPS accuracy: within approximately 50 metres. Location name identified. You can edit it manually.';
 
-            locationMessage.className = 'text-sm mb-4 text-gray-600';
+        } catch (error) {
+            locationMessage.textContent =
+                'GPS coordinates were captured accurately, but the location name could not be identified. Please enter it manually.';
 
-            // Request current geographical coordinates
-            navigator.geolocation.getCurrentPosition(
+            console.error('Reverse geocoding error:', error);
+        }
+    }
 
-                // Successful location retrieval
-                function (position) {
+    function acceptPosition(position) {
+        stopLocationTracking();
 
-                    latitudeInput.value = position.coords.latitude;
-                    longitudeInput.value = position.coords.longitude;
+        const lat = position.coords.latitude;
+        const lon = position.coords.longitude;
+        const accuracy = position.coords.accuracy;
 
-                    locationMessage.textContent =
-                        'Location captured successfully! You can still edit the coordinates manually.';
+        latitude.value = lat;
+        longitude.value = lon;
 
-                    locationMessage.className =
-                        'text-sm mb-4 text-green-600';
+        locationMessage.textContent =
+            'GPS accuracy: approximately ' + Math.round(accuracy) +
+            ' metres. Looking up the location name...';
 
-                    locationButton.disabled = false;
-                    locationButton.textContent = 'Use My Current Location';
-                },
+        findLocationName(lat, lon);
+    }
 
-                // Location retrieval error
-                function (error) {
+    function finishTracking() {
+        stopLocationTracking();
 
-                    let message =
-                        'Unable to retrieve your location. Please enter coordinates manually.';
+        if (bestPosition && bestPosition.coords.accuracy <= MAX_ACCURACY_METRES) {
+            acceptPosition(bestPosition);
+            return;
+        }
 
-                    if (error.code === error.PERMISSION_DENIED) {
-                        message =
-                            'Location permission was denied. Please allow location access or enter coordinates manually.';
-                    } else if (error.code === error.POSITION_UNAVAILABLE) {
-                        message =
-                            'Your current location is unavailable. Please try again or enter coordinates manually.';
-                    } else if (error.code === error.TIMEOUT) {
-                        message =
-                            'Location request timed out. Please try again.';
-                    }
+        locationMessage.textContent =
+            'Could not achieve GPS accuracy within 50 metres. Try again outdoors or enter the location manually. No new coordinates were saved.';
+    }
 
-                    locationMessage.textContent = message;
-                    locationMessage.className =
-                        'text-sm mb-4 text-red-600';
+    getLocationButton.addEventListener('click', function () {
+        if (!navigator.geolocation) {
+            locationMessage.textContent =
+                'Your browser does not support location detection. Please enter the location manually.';
+            return;
+        }
 
-                    locationButton.disabled = false;
-                    locationButton.textContent = 'Use My Current Location';
-                },
+        stopLocationTracking();
+        bestPosition = null;
 
-                // Location settings
-                {
-                    enableHighAccuracy: true,
-                    timeout: 15000,
-                    maximumAge: 0
+        getLocationButton.disabled = true;
+
+        locationMessage.textContent =
+            'Improving GPS accuracy. Please wait and keep this page open...';
+
+        locationWatchId = navigator.geolocation.watchPosition(
+            function (position) {
+                if (
+                    !bestPosition ||
+                    position.coords.accuracy < bestPosition.coords.accuracy
+                ) {
+                    bestPosition = position;
                 }
-            );
-        });
+
+                const accuracy = position.coords.accuracy;
+
+                locationMessage.textContent =
+                    'Current estimated GPS accuracy: ±' +
+                    Math.round(accuracy) + ' metres. Target: 50 metres or better.';
+
+                if (accuracy <= MAX_ACCURACY_METRES) {
+                    acceptPosition(position);
+                }
+            },
+
+            function (error) {
+                stopLocationTracking();
+
+                let message =
+                    'Unable to get your location. Please enter it manually.';
+
+                if (error.code === error.PERMISSION_DENIED) {
+                    message =
+                        'Location permission was denied. Allow location access or enter your location manually.';
+                } else if (error.code === error.POSITION_UNAVAILABLE) {
+                    message =
+                        'Your current location is unavailable. Please try again or enter it manually.';
+                } else if (error.code === error.TIMEOUT) {
+                    message =
+                        'The GPS request timed out. Please try again or enter it manually.';
+                }
+
+                locationMessage.textContent = message;
+            },
+
+            {
+                enableHighAccuracy: true,
+                timeout: MAX_WAIT_TIME,
+                maximumAge: 0
+            }
+        );
+
+        locationTimeout = setTimeout(finishTracking, MAX_WAIT_TIME);
     });
+
+    removeLocationButton.addEventListener('click', function () {
+        stopLocationTracking();
+
+        bestPosition = null;
+
+        locationName.value = '';
+        latitude.value = '';
+        longitude.value = '';
+
+        locationMessage.textContent =
+            'Location details cleared. You can still submit your hazard report.';
+    });
+});
 </script>
 @endpush
