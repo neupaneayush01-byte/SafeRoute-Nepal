@@ -36,6 +36,7 @@ class ProfileManagementTest extends TestCase
         $response = $this->actingAs($user)->patch(route('profile.update'), [
             'name' => 'Updated Test User',
             'email' => 'updated@example.com',
+            'phone' => '9800000002',
         ]);
 
         $response->assertRedirect(route('verification.notice'));
@@ -45,6 +46,7 @@ class ProfileManagementTest extends TestCase
             'id' => $user->id,
             'name' => 'Updated Test User',
             'email' => 'updated@example.com',
+            'phone' => '9800000002',
             'email_verified_at' => null,
         ]);
 
@@ -62,6 +64,7 @@ class ProfileManagementTest extends TestCase
         $response = $this->actingAs($user)->patch(route('profile.update'), [
             'name' => 'Updated Name',
             'email' => $anotherUser->email,
+            'phone' => '9800000003',
         ]);
 
         $response->assertSessionHasErrors('email');
@@ -80,8 +83,8 @@ class ProfileManagementTest extends TestCase
 
         $response = $this->actingAs($user)->patch(route('profile.password.update'), [
             'current_password' => 'old-password-123',
-            'password' => 'new-password-123',
-            'password_confirmation' => 'new-password-123',
+            'password' => 'New-password-123!',
+            'password_confirmation' => 'New-password-123!',
         ]);
 
         $response->assertRedirect(route('profile.show'));
@@ -89,7 +92,7 @@ class ProfileManagementTest extends TestCase
 
         $user->refresh();
 
-        $this->assertTrue(Hash::check('new-password-123', $user->password));
+        $this->assertTrue(Hash::check('New-password-123!', $user->password));
     }
 
     public function test_user_cannot_change_password_with_incorrect_current_password(): void
@@ -100,8 +103,8 @@ class ProfileManagementTest extends TestCase
 
         $response = $this->actingAs($user)->patch(route('profile.password.update'), [
             'current_password' => 'incorrect-password',
-            'password' => 'new-password-123',
-            'password_confirmation' => 'new-password-123',
+            'password' => 'New-password-123!',
+            'password_confirmation' => 'New-password-123!',
         ]);
 
         $response->assertSessionHasErrors('current_password');

@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -13,6 +14,14 @@ use App\Http\Controllers\HazardReportController;
 Route::get('/', function () {
     return view('welcome');
 })->name('home');
+
+// Public reverse geocoding for the welcome page map
+Route::post('/hazards/reverse-geocode', [
+    HazardReportController::class,
+    'reverseGeocode',
+])
+    ->middleware('throttle:30,1')
+    ->name('hazards.reverse-geocode');
 
 // Guest routes
 Route::middleware('guest')->group(function () {
@@ -70,7 +79,6 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:6,1')
         ->name('verification.resend');
 
-    // Logout remains available to unverified users.
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
 });
@@ -78,7 +86,6 @@ Route::middleware('auth')->group(function () {
 // Authenticated AND email-verified routes
 Route::middleware(['auth', 'verified'])->group(function () {
 
-    // Common map dashboard
     Route::get('/dashboard', function () {
         return view('dashboard');
     })->name('dashboard');
@@ -136,8 +143,4 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ])->name('admin.users.update-status');
 
     });
-    Route::post('/hazards/reverse-geocode', [
-    HazardReportController::class,
-    'reverseGeocode',
-])->name('hazards.reverse-geocode');
 });

@@ -88,8 +88,8 @@ class PasswordResetTest extends TestCase
         $response = $this->post(route('password.update'), [
             'token' => $token,
             'email' => $user->email,
-            'password' => 'new-password-123',
-            'password_confirmation' => 'new-password-123',
+            'password' => 'New-password-123!',
+            'password_confirmation' => 'New-password-123!',
         ]);
 
         $response->assertRedirect(route('login'));
@@ -98,7 +98,7 @@ class PasswordResetTest extends TestCase
         $user->refresh();
 
         $this->assertTrue(
-            Hash::check('new-password-123', $user->password)
+            Hash::check('New-password-123!', $user->password)
         );
     }
 
@@ -111,8 +111,8 @@ class PasswordResetTest extends TestCase
         $response = $this->post(route('password.update'), [
             'token' => 'invalid-token',
             'email' => $user->email,
-            'password' => 'new-password-123',
-            'password_confirmation' => 'new-password-123',
+            'password' => 'New-password-123!',
+            'password_confirmation' => 'New-password-123!',
         ]);
 
         $response->assertSessionHasErrors('email');
@@ -136,8 +136,8 @@ class PasswordResetTest extends TestCase
         $response = $this->post(route('password.update'), [
             'token' => $token,
             'email' => $user->email,
-            'password' => 'new-password-123',
-            'password_confirmation' => 'new-password-123',
+            'password' => 'New-password-123!',
+            'password_confirmation' => 'New-password-123!',
         ]);
 
         $response->assertSessionHasErrors('email');
