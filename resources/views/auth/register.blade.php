@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     @include('partials.favicon')
     <title>Create Account | SafeRoute Nepal</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

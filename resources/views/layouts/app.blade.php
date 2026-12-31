@@ -6,13 +6,14 @@
     <meta name="theme-color" content="#092B46">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
+    @include('partials.favicon')
+
     <title>@yield('title', 'SafeRoute Nepal')</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     @stack('styles')
 </head>
-
 <body class="min-h-screen bg-[#F7FAF9]">
 
     @auth
