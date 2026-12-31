@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -22,6 +21,14 @@ Route::post('/hazards/reverse-geocode', [
 ])
     ->middleware('throttle:30,1')
     ->name('hazards.reverse-geocode');
+
+// Public map data: only approved hazard reports
+Route::get('/hazards/map-data', [
+    HazardReportController::class,
+    'mapData',
+])
+    ->middleware('throttle:60,1')
+    ->name('hazards.map-data');
 
 // Guest routes
 Route::middleware('guest')->group(function () {

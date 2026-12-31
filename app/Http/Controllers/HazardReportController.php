@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\HazardReport;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,6 +20,35 @@ class HazardReportController extends Controller
     public function create(): View
     {
         return view('hazards.create');
+    }
+
+    /**
+     * Return approved hazard reports for public map display.
+     *
+     * Pending and rejected reports are never exposed.
+     */
+    public function mapData(): JsonResponse
+    {
+        $hazards = HazardReport::query()
+            ->where('status', 'approved')
+            ->whereNotNull('latitude')
+            ->whereNotNull('longitude')
+            ->select([
+                'id',
+                'category',
+                'description',
+                'location_name',
+                'latitude',
+                'longitude',
+                'created_at',
+            ])
+            ->latest()
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'hazards' => $hazards,
+        ]);
     }
 
     /**
@@ -75,7 +105,7 @@ class HazardReportController extends Controller
                 $validated,
                 &$storedFiles
             ) {
-                // Create the hazard report with its location details.
+                // New reports remain pending until approved.
                 $hazardReport = $request->user()
                     ->hazardReports()
                     ->create([
