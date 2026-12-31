@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    @include('partials.favicon')
+     @include('partials.favicon')
     <title>Reset Your Password - SafeRoute Nepal</title>
 </head>
 <body style="margin:0; padding:0; background-color:#f3f6fa; font-family:Arial,Helvetica,sans-serif; color:#243247;">

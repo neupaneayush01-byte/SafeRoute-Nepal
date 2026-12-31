@@ -28,8 +28,9 @@ class EmailVerificationTest extends TestCase
         $response = $this->post(route('register'), [
             'name' => 'Test User',
             'email' => 'test@example.com',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
+            'phone' => '9800000001',
+            'password' => 'SafeRoute123!',
+            'password_confirmation' => 'SafeRoute123!',
         ]);
 
         $response->assertRedirect(route('verification.notice'));
