@@ -1,68 +1,101 @@
+
 @extends('layouts.app')
 
 @section('title', 'SafeRoute Nepal | Dashboard')
 
 @section('content')
-<main class="mx-auto max-w-7xl px-4 pb-8">
+<main class="sr-map-dashboard">
 
-    <section class="pb-5 pt-8">
-        <h1 class="text-2xl font-bold text-[#092B46]">
-            Hello, {{ Auth::user()->name }}!
-        </h1>
+    {{-- Floating search and report controls --}}
+    <header class="sr-map-topbar">
 
-        <p class="mt-1 text-sm text-slate-500">
-            Stay informed. Travel safely.
-        </p>
-    </section>
+        <div class="sr-map-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"/>
+                <path d="m16 16 5 5"/>
+            </svg>
 
-    <section class="mb-6">
-        <input
-            type="text"
-            placeholder="Search locations or road conditions..."
-            aria-label="Search locations or road conditions"
-            class="sr-control px-4 py-3 text-sm"
-        >
-    </section>
-
-    <section>
-        <div class="mb-3 flex items-center justify-between">
-            <h2 class="font-semibold text-[#092B46]">
-                Live Road Map
-            </h2>
-
-            <span class="text-xs font-medium text-[#006B5A]">
-                Nepal
-            </span>
+            <input
+                type="search"
+                id="map-search"
+                placeholder="Search location, road or place..."
+                aria-label="Search location, road or place"
+                autocomplete="off"
+            >
         </div>
+
+        <a
+            href="{{ route('hazards.create') }}"
+            class="sr-map-report-button"
+            aria-label="Report a hazard"
+            title="Report a hazard"
+        >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14M5 12h14"/>
+            </svg>
+            <span>Report Hazard</span>
+        </a>
+
+    </header>
+
+    {{-- Full-screen map --}}
+    <section class="sr-map-main" aria-label="Live road hazard map">
 
         <div
             id="saferoute-map"
-            class="h-[420px] w-full overflow-hidden rounded-2xl border border-[#E1EBE7] shadow-sm"
+            role="application"
+            aria-label="Interactive map showing verified road hazards across Nepal"
         ></div>
-    </section>
 
-    <section class="py-6">
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-
-            <a
-                href="{{ route('hazards.create') }}"
-                class="sr-button-primary flex w-full items-center justify-center gap-2 px-5 py-4"
-            >
-                <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                    <path d="M12 5v14M5 12h14"/>
-                </svg>
-                Report a Hazard
-            </a>
-
-            <button
-                type="button"
-                class="sr-button-secondary w-full px-5 py-4"
-            >
-                Monitor a Route
-            </button>
-
+        <div class="sr-map-label">
+            <span class="sr-map-live-dot"></span>
+            Live Road Map
         </div>
+
     </section>
+
+    {{-- Bottom navigation --}}
+    <nav class="sr-bottom-navigation" aria-label="Main navigation">
+
+        {{-- Map --}}
+        <a
+            href="{{ route('dashboard') }}"
+            class="sr-bottom-nav-item active"
+            aria-current="page"
+        >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/>
+                <path d="M9 3v15M15 6v15"/>
+            </svg>
+            <span>Map</span>
+        </a>
+
+        {{-- Hazard reporting --}}
+        <a
+            href="{{ route('hazards.create') }}"
+            class="sr-bottom-nav-item"
+        >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="6" cy="18" r="3"/>
+                <circle cx="18" cy="6" r="3"/>
+                <path d="m8 16 8-8"/>
+            </svg>
+            <span>Report</span>
+        </a>
+
+        {{-- Profile --}}
+        <a
+            href="{{ route('profile.show') }}"
+            class="sr-bottom-nav-item"
+        >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M4 21a8 8 0 0 1 16 0"/>
+            </svg>
+            <span>Profile</span>
+        </a>
+
+    </nav>
 
 </main>
 @endsection
