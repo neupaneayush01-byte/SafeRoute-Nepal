@@ -1,3 +1,4 @@
+import './pwa.js';
 
 import '../css/app.css';
 import L from 'leaflet';
@@ -30,7 +31,28 @@ document.addEventListener('DOMContentLoaded', () => {
         [30.447, 88.201]
     );
 
-    const initialCenter = [27.7172, 85.3240];
+    const mapParams = new URLSearchParams(window.location.search);
+    const requestedLat = Number(mapParams.get('lat'));
+    const requestedLng = Number(mapParams.get('lng'));
+    const requestedZoom = Number(mapParams.get('zoom'));
+
+    const hasRequestedLocation =
+        mapParams.has('lat') &&
+        mapParams.has('lng') &&
+        Number.isFinite(requestedLat) &&
+        Number.isFinite(requestedLng) &&
+        requestedLat >= -90 && requestedLat <= 90 &&
+        requestedLng >= -180 && requestedLng <= 180;
+
+    const initialCenter = hasRequestedLocation
+        ? [requestedLat, requestedLng]
+        : [27.7172, 85.3240];
+
+    const initialZoom = hasRequestedLocation &&
+        Number.isFinite(requestedZoom) &&
+        requestedZoom >= 6 && requestedZoom <= 19
+        ? requestedZoom
+        : 12;
 
     const map = L.map(mapElement, {
         minZoom: 6,
@@ -42,7 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
         zoomSnap: 0.5,
     });
 
-    map.setView(initialCenter, 12);
+    map.setView(initialCenter, initialZoom);
 
     // Continue using standard OpenStreetMap tiles.
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -568,6 +590,22 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             hazardMarkers.addLayers(markers);
+
+            if (hasRequestedLocation) {
+                const matchingMarker = markers.find((marker) => {
+                    const position = marker.getLatLng();
+
+                    return (
+                        Math.abs(position.lat - requestedLat) < 0.00001 &&
+                        Math.abs(position.lng - requestedLng) < 0.00001
+                    );
+                });
+
+                if (matchingMarker) {
+                    map.setView(matchingMarker.getLatLng(), Math.max(initialZoom, 16));
+                    matchingMarker.openPopup();
+                }
+            }
         } catch (error) {
             console.error('Could not load approved hazards:', error);
         }

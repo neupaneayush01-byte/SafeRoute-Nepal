@@ -2776,3 +2776,554 @@ body:has(.sr-map-dashboard) {
         transition: none !important;
     }
 }
+
+/* =========================================
+   PWA INSTALL CONTROL + SAFE AREA SUPPORT
+========================================= */
+[hidden] { display: none !important; }
+
+.sr-install-app {
+    flex: 0 0 auto;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.sr-install-app:disabled {
+    opacity: .55;
+    cursor: wait;
+}
+
+.sr-app-header,
+.sr-welcome-header {
+    padding-top: env(safe-area-inset-top, 0px);
+}
+
+.sr-app-nav-link,
+.sr-welcome-icon-link {
+    min-width: 44px;
+    min-height: 44px;
+}
+
+.sr-app-nav-link:focus-visible,
+.sr-welcome-icon-link:focus-visible,
+.sr-install-app:focus-visible {
+    outline: 3px solid var(--sr-teal, #078F83);
+    outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+    .sr-app-header-inner {
+        padding-left: max(16px, env(safe-area-inset-left));
+        padding-right: max(16px, env(safe-area-inset-right));
+    }
+
+    .sr-app-nav {
+        gap: 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+/* Branded HTTP error states */
+.sr-error-page { text-align: center; padding: 8px 0 12px; }
+.sr-error-code {
+    color: var(--sr-teal, #078F83);
+    font-size: clamp(3.5rem, 15vw, 6rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -.06em;
+}
+.sr-error-page > p { max-width: 38rem; margin: 18px auto 28px; color: var(--sr-muted, #64748B); }
+.sr-error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.sr-error-actions .sr-welcome-action { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; }
+.sr-error-actions svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 480px) {
+    .sr-error-actions { flex-direction: column; }
+    .sr-error-actions .sr-welcome-action { width: 100%; }
+}
+
+/* SafeRoute shared shell refinement: responsive navigation and site credits */
+.sr-app-header-inner {
+    min-width: 0;
+}
+
+.sr-app-brand {
+    flex: 0 1 auto;
+}
+
+.sr-app-brand span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sr-app-nav {
+    min-width: 0;
+}
+
+.sr-site-footer {
+    border-top: 1px solid var(--sr-border, #E1EBE7);
+    background: #FFFFFF;
+    color: #64748B;
+    padding: 18px max(20px, env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+    font-size: 13px;
+}
+
+.sr-site-footer-inner {
+    display: flex;
+    width: min(100%, 1280px);
+    margin: 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+}
+
+.sr-site-footer-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+}
+
+.sr-site-footer a,
+.sr-welcome-footer a {
+    color: #078F83;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.sr-site-footer a:hover,
+.sr-welcome-footer a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.sr-site-footer-credit {
+    color: #64748B;
+}
+
+.sr-site-footer-credit a {
+    color: #078F83;
+}
+
+/* At tablet/mobile widths, brand and navigation occupy separate rows.
+   This prevents the navigation controls from covering the SafeRoute logo/title. */
+@media (max-width: 760px) {
+    .sr-app-header-inner {
+        display: flex;
+        min-height: auto;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding: 10px max(14px, env(safe-area-inset-right)) 12px max(14px, env(safe-area-inset-left));
+    }
+
+    .sr-app-brand {
+        width: 100%;
+        min-height: 42px;
+        gap: 9px;
+        font-size: clamp(17px, 4.5vw, 21px);
+        flex: 0 0 auto;
+    }
+
+    .sr-app-brand img.sr-app-logo {
+        width: 42px;
+        height: 42px;
+        min-width: 42px;
+        max-width: 42px;
+        max-height: 42px;
+        flex-basis: 42px;
+    }
+
+    .sr-app-brand span {
+        overflow: visible;
+        text-overflow: clip;
+    }
+
+    .sr-app-nav {
+        width: 100%;
+        display: flex;
+        justify-content: flex-start;
+        gap: 8px;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        padding: 2px 1px 4px;
+        scrollbar-width: none;
+    }
+
+    .sr-app-nav::-webkit-scrollbar {
+        display: none;
+    }
+
+    .sr-app-nav-link {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        flex: 0 0 44px;
+    }
+
+    .sr-site-footer-inner,
+    .sr-welcome-footer-inner {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .sr-site-footer-links {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+    }
+}
+
+@media (max-width: 380px) {
+    .sr-app-header-inner {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .sr-app-nav {
+        gap: 6px;
+    }
+
+    .sr-app-brand {
+        font-size: 18px;
+    }
+}
+
+/* Contact/support page */
+.sr-support-page {
+    width: min(100% - 32px, 760px);
+    margin: 0 auto;
+    padding: clamp(28px, 5vw, 56px) 0;
+}
+
+.sr-support-heading {
+    margin-bottom: 28px;
+}
+
+.sr-support-eyebrow {
+    color: #078F83;
+    font-size: 12px;
+    font-weight: 750;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.sr-support-heading h1 {
+    margin-top: 9px;
+    color: #092B46;
+    font-size: clamp(28px, 5vw, 40px);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -.035em;
+}
+
+.sr-support-heading > p:last-child {
+    max-width: 620px;
+    margin-top: 12px;
+    color: #64748B;
+    line-height: 1.7;
+}
+
+.sr-support-form {
+    display: grid;
+    gap: 20px;
+    padding: clamp(20px, 4vw, 32px);
+    border: 1px solid #E1EBE7;
+    border-radius: 20px;
+    background: #FFFFFF;
+    box-shadow: 0 12px 34px rgba(9, 43, 70, .06);
+}
+
+.sr-support-field {
+    display: grid;
+    gap: 8px;
+}
+
+.sr-support-field label {
+    color: #092B46;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.sr-support-field input,
+.sr-support-field textarea {
+    width: 100%;
+    min-height: 48px;
+    border: 1px solid #D7E2E0;
+    border-radius: 11px;
+    background: #FFFFFF;
+    padding: 12px 14px;
+    color: #092B46;
+    font: inherit;
+}
+
+.sr-support-field textarea {
+    min-height: 150px;
+    resize: vertical;
+}
+
+.sr-support-field input:focus,
+.sr-support-field textarea:focus {
+    border-color: #078F83;
+    outline: 3px solid rgba(7, 143, 131, .14);
+}
+
+.sr-support-field-error {
+    color: #B42318;
+    font-size: 13px;
+}
+
+.sr-support-submit {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.sr-support-submit svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.sr-support-alert {
+    margin-bottom: 18px;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 14px;
+}
+
+.sr-support-alert--success {
+    border: 1px solid #A7E3CA;
+    background: #EFFAF5;
+    color: #087443;
+}
+
+.sr-support-alert--error {
+    border: 1px solid #FECACA;
+    background: #FEF2F2;
+    color: #B42318;
+}
+
+.sr-support-note {
+    margin-top: 18px;
+    color: #64748B;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.sr-dashboard-action-card {
+    display: block;
+    min-width: 0;
+    border: 1px solid #E1EBE7;
+    border-radius: 18px;
+    background: #FFFFFF;
+    text-decoration: none;
+}
+
+.sr-dashboard-action-icon {
+    display: inline-flex;
+    width: 48px;
+    height: 48px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    background: #EAF8F4;
+    color: #078F83;
+}
+
+.sr-dashboard-action-icon svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* =========================================================
+   SAFEROUTE UI REFINEMENTS â€” mobile shell, forms and map pins
+========================================================= */
+
+/* Brand-colour hazard pulse: keep the category pin distinct while the
+   animated halo remains consistently visible in SafeRoute teal. */
+.sr-hazard-marker {
+    position: relative;
+    isolation: isolate;
+}
+
+.sr-hazard-marker::after {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    inset: -9px;
+    border: 3px solid rgba(7, 143, 131, .9);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px rgba(7, 143, 131, .16),
+                0 0 14px rgba(7, 143, 131, .42);
+    opacity: .85;
+    pointer-events: none;
+    animation: sr-hazard-marker-pulse 2.2s ease-out infinite;
+}
+
+.sr-hazard-marker > svg {
+    position: relative;
+    z-index: 1;
+}
+
+@keyframes sr-hazard-marker-pulse {
+    0% {
+        transform: scale(.72);
+        opacity: .9;
+    }
+    75% {
+        opacity: .35;
+    }
+    100% {
+        transform: scale(1.65);
+        opacity: 0;
+    }
+}
+
+/* Keep the authenticated shell compact on narrow screens without shrinking
+   the touch targets below the accessible 44px minimum. */
+@media (max-width: 760px) {
+    .sr-app-header-inner {
+        gap: 7px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+
+    .sr-app-brand {
+        min-height: 38px;
+        font-size: clamp(17px, 4.4vw, 20px);
+    }
+
+    .sr-app-brand img.sr-app-logo {
+        width: 38px;
+        height: 38px;
+        min-width: 38px;
+        max-width: 38px;
+        max-height: 38px;
+        flex-basis: 38px;
+    }
+
+    .sr-app-nav {
+        gap: 7px;
+        padding-top: 1px;
+        padding-bottom: 1px;
+    }
+
+    .sr-app-nav-link {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        flex-basis: 44px;
+        border-radius: 11px;
+    }
+
+    .sr-app-nav-link svg {
+        width: 20px;
+        height: 20px;
+    }
+}
+
+/* Consistent form controls and clear focus indication on report/profile/support. */
+.sr-control,
+.sr-support-field input,
+.sr-support-field textarea {
+    max-width: 100%;
+    color: var(--sr-navy, #092B46);
+}
+
+.sr-control:focus-visible,
+.sr-support-field input:focus-visible,
+.sr-support-field textarea:focus-visible {
+    border-color: var(--sr-teal, #078F83);
+    outline: 3px solid rgba(7, 143, 131, .18);
+    outline-offset: 1px;
+}
+
+.sr-support-page {
+    padding-top: clamp(24px, 4vw, 48px);
+    padding-bottom: clamp(28px, 5vw, 56px);
+}
+
+.sr-support-form {
+    gap: 18px;
+}
+
+.sr-support-submit {
+    width: 100%;
+    cursor: pointer;
+}
+
+@media (min-width: 640px) {
+    .sr-support-submit {
+        width: auto;
+        min-width: 180px;
+    }
+}
+
+/* Profile sections: preserve the one-column phone layout while improving
+   card rhythm and preventing long account values from overflowing. */
+.sr-card {
+    min-width: 0;
+    border: 1px solid var(--sr-border, #E1EBE7);
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(9, 43, 70, .045);
+}
+
+.sr-card p,
+.sr-card label,
+.sr-card input {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 639px) {
+    .sr-card {
+        padding: 20px !important;
+        border-radius: 16px;
+    }
+
+    .sr-card .mb-5 {
+        margin-bottom: 18px;
+    }
+
+    .sr-card form button[type="submit"] {
+        width: 100%;
+        min-height: 48px;
+        justify-content: center;
+    }
+
+    .sr-card input.sr-control {
+        min-height: 48px;
+        font-size: 16px;
+    }
+}
+
+/* Respect reduced-motion preferences for the marker animation. */
+@media (prefers-reduced-motion: reduce) {
+    .sr-hazard-marker::after {
+        animation: none !important;
+        opacity: .55;
+        transform: none;
+    }
+}

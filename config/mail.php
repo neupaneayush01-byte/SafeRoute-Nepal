@@ -9,11 +9,12 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    'default' => match (env('APP_ENV', 'production')) {
-        'local' => 'log',
-        'testing' => 'array',
-        default => env('MAIL_MAILER', 'smtp'),
-    },
+    // Local development should use the configured SMTP transport so support
+    // requests can reach the configured inbox. Tests remain isolated in memory.
+    'default' => env(
+        'MAIL_MAILER',
+        env('APP_ENV', 'production') === 'testing' ? 'array' : 'smtp'
+    ),
 
     /*
     |--------------------------------------------------------------------------
@@ -89,6 +90,10 @@ return [
     | Global From Address
     |--------------------------------------------------------------------------
     */
+
+    'support' => [
+        'address' => env('MAIL_SUPPORT_ADDRESS'),
+    ],
 
     'from' => [
         'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),

@@ -1,37 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    @include('partials.favicon')
-    <title>User Management | SafeRoute Nepal</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
+@extends('layouts.app')
 
-<body class="min-h-screen bg-[#FAF9FD]">
+@section('title', 'User Management | SafeRoute Nepal')
 
-<header class="bg-white border-b border-slate-200">
-    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
-        <a href="{{ route('dashboard') }}" class="flex items-center gap-3">
-            <img src="{{ asset('Images/SafeRouteNepal_logo.png') }}"
-                 alt="SafeRoute Nepal"
-                 class="h-10 w-10 object-contain">
-            <span class="font-bold text-lg text-[#001938]">
-                SafeRoute Nepal
-            </span>
-        </a>
-
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button type="submit"
-                    class="rounded-xl border border-slate-200 px-4 py-2 text-sm text-[#001938] hover:bg-slate-50">
-                Log out
-            </button>
-        </form>
-    </div>
-</header>
-
+@section('content')
 <main class="max-w-6xl mx-auto px-4 py-8">
 
     <a href="{{ route('dashboard') }}"
@@ -336,7 +307,9 @@
     </section>
 
 </main>
+@endsection
 
+@push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -637,6 +610,4 @@ document.addEventListener('DOMContentLoaded', function () {
 
 });
 </script>
-
-</body>
-</html>
+@endpush

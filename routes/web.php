@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -11,6 +10,15 @@ use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\Admin\HazardReportManagementController;
 use App\Http\Controllers\HazardReportController;
 use App\Http\Controllers\HazardVerificationController;
+use App\Http\Controllers\SupportController;
+
+// Public support contact page
+Route::get('/support', [SupportController::class, 'show'])
+    ->name('support.show');
+
+Route::post('/support', [SupportController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('support.store');
 
 // Public homepage
 Route::get('/', function () {
@@ -167,6 +175,11 @@ Route::get('/my-activity', [ProfileController::class, 'activity'])
                 'hazard-reports',
                 HazardReportManagementController::class
             );
+
+            Route::post(
+                '/hazard-reports/{hazardReport}/decision',
+                [HazardReportManagementController::class, 'decide']
+            )->name('hazard-reports.decision');
         });
 
     // Hazard deletion audit and restoration: Super Admin only

@@ -5,6 +5,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -19,4 +20,26 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        /*
+         * Replace only completed HTTP 5xx responses with the branded page.
+         * Do not intercept ValidationException, AuthenticationException,
+         * AuthorizationException, or other exceptions before Laravel has
+         * converted them into their normal redirects / validation responses.
+         */
+        $exceptions->respond(function (Response $response): Response {
+            if (
+                $response->getStatusCode() >= 500
+                && !request()->expectsJson()
+                && !request()->is('api/*')
+            ) {
+                return response()->view(
+                    'errors.500',
+                    [],
+                    $response->getStatusCode()
+                );
+            }
+
+            return $response;
+        });
     })->create();

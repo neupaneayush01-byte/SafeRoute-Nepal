@@ -39,8 +39,12 @@
                 href="{{ route('admin.users.index') }}"
                 class="sr-card p-6 transition hover:shadow-md"
             >
-                <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-2xl">
-                    👥
+                <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-[#078F83]">
+                    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
                 </div>
 
                 <h3 class="mt-4 text-lg font-bold text-[#092B46]">
@@ -58,8 +62,11 @@
             </a>
 
             <div class="sr-card p-6">
-                <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-2xl">
-                    🛡️
+                <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-[#092B46]">
+                    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6l8-3Z"/>
+                        <path d="M12 8v4m0 4h.01"/>
+                    </svg>
                 </div>
 
                 <h3 class="mt-4 text-lg font-bold text-[#092B46]">

@@ -212,4 +212,47 @@ class HazardVerificationTest extends TestCase
             'user_id' => $user->id,
         ]);
     }
+
+    public function test_moderator_can_verify_an_approved_hazard_within_fifty_kilometres(): void
+    {
+        $reporter = $this->createActiveUser();
+        $moderator = $this->createActiveUser();
+        $moderator->forceFill(['role' => 'moderator'])->save();
+        $hazard = $this->createApprovedHazard($reporter);
+
+        $this->actingAs($moderator)
+            ->postJson(route('hazards.verifications.store', $hazard), [
+                'response' => 'confirm',
+                'latitude' => 28.1172,
+                'longitude' => 85.3240,
+                'accuracy' => 25,
+            ])
+            ->assertOk()
+            ->assertJson([
+                'success' => true,
+                'my_response' => 'confirm',
+            ]);
+    }
+
+    public function test_regular_user_cannot_verify_an_approved_hazard_beyond_eight_kilometres(): void
+    {
+        $reporter = $this->createActiveUser();
+        $user = $this->createActiveUser();
+        $hazard = $this->createApprovedHazard($reporter);
+
+        $this->actingAs($user)
+            ->postJson(route('hazards.verifications.store', $hazard), [
+                'response' => 'confirm',
+                'latitude' => 28.1172,
+                'longitude' => 85.3240,
+                'accuracy' => 25,
+            ])
+            ->assertForbidden()
+            ->assertJsonPath('success', false);
+
+        $this->assertDatabaseMissing('hazard_verifications', [
+            'hazard_report_id' => $hazard->id,
+            'user_id' => $user->id,
+        ]);
+    }
 }
