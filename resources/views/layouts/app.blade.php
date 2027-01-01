@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#092B46">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <link rel="apple-touch-icon" href="{{ asset('Images/apple-touch-icon.png') }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     @include('partials.favicon')
@@ -69,6 +74,15 @@
                 </a>
 
                 <nav class="sr-app-nav" aria-label="Main navigation">
+                    <button type="button" id="sr-install-app"
+                        class="sr-app-nav-link sr-install-app"
+                        aria-label="Install SafeRoute Nepal"
+                        title="Install SafeRoute Nepal" hidden>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 3v12m-5-5 5 5 5-5"/>
+                            <path d="M5 17v3h14v-3"/>
+                        </svg>
+                    </button>
 
                     {{-- Common landing dashboard --}}
                     @unless($onCommonDashboard)
@@ -132,6 +146,24 @@
                         </a>
                     @endunless
 
+                    {{-- Contact support: keep the rest of the app usable if support is disabled. --}}
+                    @if(\Illuminate\Support\Facades\Route::has('support.show'))
+                        @unless(request()->routeIs('support.show'))
+                            <a
+                                href="{{ route('support.show') }}"
+                                class="sr-app-nav-link"
+                                aria-label="Contact support"
+                                title="Contact support"
+                            >
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M4 13v-2a8 8 0 0 1 16 0v2"/>
+                                    <path d="M4 13h3v6H6a2 2 0 0 1-2-2v-4Zm16 0h-3v6h1a2 2 0 0 0 2-2v-4Z"/>
+                                    <path d="M17 19c-.8 1.2-2.2 2-4 2h-1"/>
+                                </svg>
+                            </a>
+                        @endunless
+                    @endif
+
                     {{-- Logout --}}
                     <form
                         method="POST"
@@ -163,6 +195,21 @@
     <main>
         @yield('content')
     </main>
+
+    <footer class="sr-site-footer">
+        <div class="sr-site-footer-inner">
+            <span>© {{ date('Y') }} SafeRoute Nepal. All rights reserved.</span>
+            <nav class="sr-site-footer-links" aria-label="Footer navigation">
+                @if(\Illuminate\Support\Facades\Route::has('support.show'))
+                    <a href="{{ route('support.show') }}">Contact support</a>
+                @endif
+                <span class="sr-site-footer-credit">
+                    Developed by
+                    <a href="https://ayushneupane13.com.np/" target="_blank" rel="noopener noreferrer">Ayush Neupane</a>
+                </span>
+            </nav>
+        </div>
+    </footer>
 
     @stack('scripts')
 

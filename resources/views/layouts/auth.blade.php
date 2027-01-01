@@ -5,6 +5,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#092B46">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <link rel="apple-touch-icon" href="{{ asset('Images/apple-touch-icon.png') }}">
 
     @include('partials.favicon')
 
@@ -33,6 +38,18 @@
                 </a>
 
                 <div class="sr-auth-header-right">
+
+                    <button type="button" id="sr-install-app"
+                        class="sr-welcome-icon-link sr-install-app"
+                        aria-label="Install SafeRoute Nepal"
+                        title="Install SafeRoute Nepal" hidden>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                             aria-hidden="true">
+                            <path d="M12 3v12m-5-5 5 5 5-5"/>
+                            <path d="M5 17v3h14v-3"/>
+                        </svg>
+                    </button>
 
                     <span class="sr-auth-tagline">
                         Safer journeys,<br>
@@ -119,8 +136,11 @@
 
         <footer class="sr-welcome-footer sr-auth-public-footer">
             <div class="sr-welcome-container sr-welcome-footer-inner">
-                <span>SafeRoute Nepal</span>
                 <span>© {{ date('Y') }} SafeRoute Nepal. All rights reserved.</span>
+                <span class="sr-site-footer-credit">Developed by
+                    <a href="https://ayushneupane13.com.np/" target="_blank" rel="noopener noreferrer">Ayush Neupane</a>
+                </span>
+                <a href="{{ route('support.show') }}">Contact support</a>
             </div>
         </footer>
 

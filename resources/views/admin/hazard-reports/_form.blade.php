@@ -90,25 +90,9 @@
         </div>
     </div>
 
-    <div>
-        <label for="status" class="mb-1 block text-sm font-semibold text-[#092B46]">
-            Report status
-        </label>
-
-        <select id="status" name="status" required
-                class="w-full rounded-lg border border-slate-300 px-3 py-3">
-            @foreach(['pending', 'approved', 'rejected'] as $status)
-                <option value="{{ $status }}"
-                    @selected(old('status', $hazardReport->status ?? 'pending') === $status)>
-                    {{ ucfirst($status) }}
-                </option>
-            @endforeach
-        </select>
-
-        @error('status')
-            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-        @enderror
-    </div>
+    <p class="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">
+        New reports are always submitted as <strong>Pending</strong>. Moderators must use the location-verified review controls on the report details page to approve or reject a report.
+    </p>
 
     <div class="flex flex-wrap gap-3">
         <button type="submit"

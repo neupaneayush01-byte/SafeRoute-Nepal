@@ -14,8 +14,6 @@ use Illuminate\Validation\Rule;
 
 class HazardVerificationController extends Controller
 {
-    private const VERIFICATION_RADIUS_KM = 8.0;
-
     private const MAX_LOCATION_ACCURACY_METRES = 500.0;
 
     public function store(
@@ -86,15 +84,20 @@ class HazardVerificationController extends Controller
             (float) $hazard->longitude
         );
 
-        // Include the reported GPS uncertainty so an imprecise fix is not
-        // accepted when its possible error extends beyond the 8 km boundary.
+        // Include GPS uncertainty so an imprecise fix cannot be accepted
+        // when its possible error extends beyond the role-specific boundary.
+        $user = Auth::user();
+        $verificationRadiusKm = (
+            $user->hasRole('moderator') || $user->isSuperAdmin()
+        ) ? 80.0 : 8.0;
+
         $distanceWithAccuracyKm = $distanceKm
             + ((float) $validated['accuracy'] / 1000);
 
-        if ($distanceWithAccuracyKm > self::VERIFICATION_RADIUS_KM) {
+        if ($distanceWithAccuracyKm > $verificationRadiusKm) {
             return $this->failure(
                 $request,
-                'You must be within 8 km of this hazard to confirm or dispute it.',
+                "You must be within {$verificationRadiusKm} km of this hazard to confirm or dispute it.",
                 403
             );
         }
