@@ -6,6 +6,7 @@ use App\Models\HazardReport;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -14,27 +15,46 @@ use Throwable;
 
 class HazardReportController extends Controller
 {
-    /**
-     * Display the hazard reporting form.
-     */
     public function create(): View
     {
         return view('hazards.create');
     }
 
     /**
-     * Return approved hazard reports for public map display.
-     *
-     * Pending and rejected reports are never exposed.
+     * Return approved hazards with public verification counts.
+     * Individual responses are never exposed.
      */
     public function mapData(): JsonResponse
     {
+        $userId = Auth::id();
+
         $hazards = HazardReport::query()
             ->where('status', 'approved')
             ->whereNotNull('latitude')
             ->whereNotNull('longitude')
+            ->withCount([
+                'verifications as confirmations_count' => function ($query) {
+                    $query->where('response', 'confirm');
+                },
+                'verifications as disputes_count' => function ($query) {
+                    $query->where('response', 'dispute');
+                },
+            ])
+            ->when($userId, function ($query) use ($userId) {
+                $query->with([
+                    'verifications' => function ($verificationQuery) use ($userId) {
+                        $verificationQuery->where('user_id', $userId)
+                            ->select([
+                                'id',
+                                'hazard_report_id',
+                                'response',
+                            ]);
+                    },
+                ]);
+            })
             ->select([
                 'id',
+                'user_id',
                 'category',
                 'description',
                 'location_name',
@@ -43,7 +63,26 @@ class HazardReportController extends Controller
                 'created_at',
             ])
             ->latest()
-            ->get();
+            ->get()
+            ->map(function ($hazard) use ($userId) {
+                return [
+                    'id' => $hazard->id,
+                    'category' => $hazard->category,
+                    'description' => $hazard->description,
+                    'location_name' => $hazard->location_name,
+                    'latitude' => $hazard->latitude,
+                    'longitude' => $hazard->longitude,
+                    'created_at' => $hazard->created_at,
+                    'confirmations_count' => $hazard->confirmations_count,
+                    'disputes_count' => $hazard->disputes_count,
+                    'authenticated' => $userId !== null,
+                    'is_owner' => $userId !== null
+                        && (int) $hazard->user_id === (int) $userId,
+                    'my_response' => $userId !== null
+                        ? $hazard->verifications->first()?->response
+                        : null,
+                ];
+            });
 
         return response()->json([
             'success' => true,
@@ -51,9 +90,6 @@ class HazardReportController extends Controller
         ]);
     }
 
-    /**
-     * Validate and store a new hazard report with optional media.
-     */
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -105,7 +141,6 @@ class HazardReportController extends Controller
                 $validated,
                 &$storedFiles
             ) {
-                // New reports remain pending until approved.
                 $hazardReport = $request->user()
                     ->hazardReports()
                     ->create([
@@ -116,7 +151,6 @@ class HazardReportController extends Controller
                         'longitude' => $validated['longitude'] ?? null,
                     ]);
 
-                // Store uploaded images and their metadata.
                 foreach ($request->file('media', []) as $file) {
                     $path = $file->store(
                         'hazard-reports/' . $hazardReport->id,
@@ -140,7 +174,6 @@ class HazardReportController extends Controller
                 }
             });
         } catch (Throwable $exception) {
-            // Remove uploaded files if the database transaction fails.
             if (!empty($storedFiles)) {
                 Storage::disk('public')->delete($storedFiles);
             }
@@ -159,9 +192,6 @@ class HazardReportController extends Controller
             ->with('success', 'Your hazard report has been submitted successfully.');
     }
 
-    /**
-     * Convert GPS coordinates into a readable location using LocationIQ.
-     */
     public function reverseGeocode(Request $request): JsonResponse
     {
         $validated = $request->validate([

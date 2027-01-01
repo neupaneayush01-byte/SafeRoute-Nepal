@@ -15,6 +15,55 @@ class ProfileController extends Controller
         return view('profile.show', compact('user'));
     }
 
+    /**
+     * Display the user's submitted reports and community responses.
+     */
+    public function activity(Request $request)
+    {
+        $user = $request->user();
+
+        $reports = $user->hazardReports()
+            ->with('media')
+            ->withCount([
+                'verifications as confirmations_count' => function ($query) {
+                    $query->where('response', 'confirm');
+                },
+                'verifications as disputes_count' => function ($query) {
+                    $query->where('response', 'dispute');
+                },
+            ])
+            ->latest()
+            ->paginate(10, ['*'], 'reports_page');
+
+        $responses = $user->hazardVerifications()
+            ->with([
+                'hazardReport' => function ($query) {
+                    $query->withTrashed();
+                },
+            ])
+            ->latest()
+            ->paginate(10, ['*'], 'responses_page');
+
+        $totalReports = $user->hazardReports()->count();
+
+        $totalConfirmations = $user->hazardVerifications()
+            ->where('response', 'confirm')
+            ->count();
+
+        $totalDisputes = $user->hazardVerifications()
+            ->where('response', 'dispute')
+            ->count();
+
+        return view('profile.activity', compact(
+            'user',
+            'reports',
+            'responses',
+            'totalReports',
+            'totalConfirmations',
+            'totalDisputes'
+        ));
+    }
+
     public function update(
         Request $request,
         EmailVerificationController $emailVerification

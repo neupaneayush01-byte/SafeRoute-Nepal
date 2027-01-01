@@ -3,34 +3,36 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class HazardReport extends Model
 {
-    protected $fillable = [
-    'user_id',
-    'category',
-    'description',
-    'location_name',
-    'latitude',
-    'longitude',
-    'status',
-];
+    use SoftDeletes;
 
-    /**
-     * Get the user who submitted this hazard report.
-     */
+    protected $fillable = [
+        'user_id',
+        'category',
+        'description',
+        'location_name',
+        'latitude',
+        'longitude',
+        'status',
+    ];
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    /**
-     * Get all media files associated with this hazard report.
-     */
     public function media(): HasMany
     {
         return $this->hasMany(HazardReportMedia::class);
+    }
+
+    public function verifications(): HasMany
+    {
+        return $this->hasMany(HazardVerification::class);
     }
 }

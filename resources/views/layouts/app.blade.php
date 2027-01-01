@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -28,6 +27,7 @@
 
             $onCommonDashboard = request()->routeIs('dashboard');
             $onProfile = request()->routeIs('profile.show');
+            $onActivity = request()->routeIs('profile.activity');
 
             $roleDashboardRoute = null;
             $roleDashboardLabel = null;
@@ -53,6 +53,7 @@
         <header class="sr-app-header">
             <div class="sr-app-header-inner">
 
+                {{-- Brand --}}
                 <a
                     href="{{ route('dashboard') }}"
                     class="sr-app-brand"
@@ -101,6 +102,21 @@
                         </a>
                     @endif
 
+                    {{-- My Activity --}}
+                    @unless($onActivity)
+                        <a
+                            href="{{ route('profile.activity') }}"
+                            class="sr-app-nav-link"
+                            aria-label="My Activity"
+                            title="My Activity"
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M3 3v18h18"/>
+                                <path d="m7 14 4-4 4 3 5-7"/>
+                            </svg>
+                        </a>
+                    @endunless
+
                     {{-- Profile --}}
                     @unless($onProfile)
                         <a
@@ -139,6 +155,7 @@
                     </form>
 
                 </nav>
+
             </div>
         </header>
     @endauth
