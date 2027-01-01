@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Super Admin Dashboard | SafeRoute Nepal')
@@ -15,13 +14,11 @@
             Welcome, {{ Auth::user()->name }}!
         </h1>
 
-        <p class="mt-2">
-            Super Administrator Dashboard
-        </p>
+        <p class="mt-2">Super Administrator Dashboard</p>
 
         <p class="sr-dashboard-description mt-4 max-w-2xl text-sm leading-6">
-            Oversee the SafeRoute Nepal platform and manage
-            administrator access, users and moderators.
+            Oversee SafeRoute Nepal, user accounts, community
+            hazard reports and moderation activity.
         </p>
     </section>
 
@@ -30,52 +27,44 @@
             System Management
         </h2>
 
-        <p class="mt-1 text-sm text-slate-500">
-            Access your platform administration tools.
-        </p>
+        <div class="mt-5 grid gap-5 sm:grid-cols-2">
 
-        <div class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <a href="{{ route('admin.users.index') }}"
+               class="sr-card p-6 transition hover:shadow-md">
 
-            <a
-                href="{{ route('admin.users.index') }}"
-                class="sr-card p-6 transition hover:shadow-md"
-            >
-                <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-2xl">
-                    👥
-                </div>
-
-                <h3 class="mt-4 text-lg font-bold text-[#092B46]">
+                <h3 class="text-lg font-bold text-[#092B46]">
                     User Management
                 </h3>
 
-                <p class="mt-2 text-sm leading-6 text-slate-500">
-                    Oversee registered accounts and manage permitted
-                    user, moderator and administrator roles.
-                </p>
-
-                <p class="mt-5 text-sm font-semibold text-[#006B5A]">
-                    Open User Management →
+                <p class="mt-2 text-sm text-slate-500">
+                    Manage registered users, moderators and permitted roles.
                 </p>
             </a>
 
-            <div class="sr-card p-6">
-                <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-2xl">
-                    🔐
-                </div>
+            <a href="{{ route('admin.hazard-reports.index') }}"
+               class="sr-card p-6 transition hover:shadow-md">
 
-                <h3 class="mt-4 text-lg font-bold text-[#092B46]">
-                    Super Administrator Access
+                <h3 class="text-lg font-bold text-[#092B46]">
+                    Hazard Report Management
                 </h3>
 
-                <p class="mt-2 text-sm leading-6 text-slate-500">
-                    Your account has the highest level of authority
-                    within the platform.
+                <p class="mt-2 text-sm text-slate-500">
+                    View, create, edit, approve, reject and delete hazard reports.
                 </p>
+            </a>
 
-                <p class="mt-5 text-sm font-semibold text-emerald-700">
-                    Protected Account
+            <a href="{{ route('admin.hazard-reports.deletion-logs') }}"
+               class="sr-card p-6 transition hover:shadow-md">
+
+                <h3 class="text-lg font-bold text-[#092B46]">
+                    Hazard Deletion Audit
+                </h3>
+
+                <p class="mt-2 text-sm text-slate-500">
+                    See who deleted each hazard report, when it happened,
+                    the reason and the original report details.
                 </p>
-            </div>
+            </a>
 
         </div>
     </section>

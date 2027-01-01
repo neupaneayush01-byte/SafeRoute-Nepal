@@ -181,7 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return L.divIcon({
             className: 'sr-hazard-div-icon',
             html: `
-                <div class="sr-hazard-marker" style="
+                <div class="sr-hazard-marker sr-hazard-marker-pulse" style="
                     width:42px;height:42px;background:${config.color};
                     border:3px solid #fff;border-radius:50% 50% 50% 0;
                     transform:rotate(-45deg);
@@ -234,6 +234,246 @@ document.addEventListener('DOMContentLoaded', () => {
         status.textContent = 'Verified hazard';
 
         container.append(title, description, location, status);
+
+        const verificationSummary = document.createElement('div');
+        verificationSummary.className = 'sr-verification-summary';
+        verificationSummary.textContent =
+            `Community responses: ${Number(hazard.confirmations_count || 0)} confirmed · ${Number(hazard.disputes_count || 0)} disputed`;
+        container.appendChild(verificationSummary);
+
+        if (hazard.authenticated && !hazard.is_owner && !hazard.my_response) {
+            const verificationForm = document.createElement('form');
+            verificationForm.className = 'sr-verification-form';
+            verificationForm.method = 'POST';
+            verificationForm.action = `/hazards/${encodeURIComponent(hazard.id)}/verifications`;
+
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+            const csrfInput = document.createElement('input');
+            csrfInput.type = 'hidden';
+            csrfInput.name = '_token';
+            csrfInput.value = csrfToken || '';
+            verificationForm.appendChild(csrfInput);
+
+            const responseInput = document.createElement('input');
+            responseInput.type = 'hidden';
+            responseInput.name = 'response';
+            verificationForm.appendChild(responseInput);
+
+            const latitudeInput = document.createElement('input');
+            latitudeInput.type = 'hidden';
+            latitudeInput.name = 'latitude';
+            verificationForm.appendChild(latitudeInput);
+
+            const longitudeInput = document.createElement('input');
+            longitudeInput.type = 'hidden';
+            longitudeInput.name = 'longitude';
+            verificationForm.appendChild(longitudeInput);
+
+            const accuracyInput = document.createElement('input');
+            accuracyInput.type = 'hidden';
+            accuracyInput.name = 'accuracy';
+            verificationForm.appendChild(accuracyInput);
+
+            const reasonLabel = document.createElement('label');
+            reasonLabel.className = 'sr-verification-reason-label';
+            reasonLabel.textContent = 'Reason for dispute';
+            reasonLabel.hidden = true;
+
+            const reasonInput = document.createElement('textarea');
+            reasonInput.name = 'reason';
+            reasonInput.rows = 2;
+            reasonInput.maxLength = 1000;
+            reasonInput.minLength = 5;
+            reasonInput.placeholder = 'Explain why this hazard report is disputed...';
+            reasonInput.hidden = true;
+            reasonInput.setAttribute('aria-label', 'Reason for dispute');
+
+            const actions = document.createElement('div');
+            actions.className = 'sr-verification-actions';
+
+            const confirmButton = document.createElement('button');
+            confirmButton.type = 'button';
+            confirmButton.className = 'sr-verification-confirm';
+            confirmButton.setAttribute('aria-label', 'Confirm hazard');
+            confirmButton.title = 'Confirm hazard';
+            confirmButton.innerHTML = `
+                <svg viewBox="0 0 24 24" width="21" height="21"
+                    fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m5 12 4 4L19 6"/>
+                </svg>
+            `;
+            confirmButton.addEventListener('click', () => {
+                responseInput.value = 'confirm';
+                reasonInput.required = false;
+                reasonInput.value = '';
+                verificationForm.requestSubmit();
+            });
+
+            const disputeButton = document.createElement('button');
+            disputeButton.type = 'button';
+            disputeButton.className = 'sr-verification-dispute';
+            disputeButton.setAttribute('aria-label', 'Dispute hazard');
+            disputeButton.title = 'Dispute hazard';
+            disputeButton.innerHTML = `
+                <svg viewBox="0 0 24 24" width="21" height="21"
+                    fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m12 3 10 18H2L12 3Z"/>
+                    <path d="M12 9v5m0 3h.01"/>
+                </svg>
+            `;
+            disputeButton.addEventListener('click', () => {
+                reasonLabel.hidden = false;
+                reasonInput.hidden = false;
+                reasonInput.required = true;
+                reasonInput.focus();
+                responseInput.value = 'dispute';
+                submitDispute.hidden = false;
+                disputeButton.hidden = true;
+            });
+
+            const submitDispute = document.createElement('button');
+            submitDispute.type = 'submit';
+            submitDispute.className = 'sr-verification-submit-dispute';
+            submitDispute.setAttribute('aria-label', 'Submit dispute');
+            submitDispute.title = 'Submit dispute';
+            submitDispute.innerHTML = `
+                <svg viewBox="0 0 24 24" width="20" height="20"
+                    fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m22 2-7 20-4-9-9-4 20-7Z"/>
+                    <path d="M22 2 11 13"/>
+                </svg>
+            `;
+            submitDispute.hidden = true;
+
+            verificationForm.append(reasonLabel, reasonInput, actions);
+            actions.append(confirmButton, disputeButton, submitDispute);
+
+            verificationForm.addEventListener('submit', async (event) => {
+                event.preventDefault();
+
+                if (!responseInput.value) return;
+
+                if (responseInput.value === 'dispute' && reasonInput.value.trim().length < 5) {
+                    reasonInput.setCustomValidity('Please enter at least 5 characters.');
+                    reasonInput.reportValidity();
+                    return;
+                }
+                reasonInput.setCustomValidity('');
+
+                if (!navigator.geolocation) {
+                    window.alert('Location access is required to verify a hazard.');
+                    return;
+                }
+
+                const submitButtons = verificationForm.querySelectorAll('button');
+                submitButtons.forEach((button) => { button.disabled = true; });
+
+                try {
+                    const position = await new Promise((resolve, reject) => {
+                        navigator.geolocation.getCurrentPosition(
+                            resolve,
+                            reject,
+                            {
+                                enableHighAccuracy: true,
+                                timeout: 15000,
+                                maximumAge: 0,
+                            }
+                        );
+                    });
+
+                    const accuracy = Number(position.coords.accuracy);
+
+                    if (!Number.isFinite(accuracy) || accuracy <= 0 || accuracy > 500) {
+                        throw new Error(
+                            'Your GPS accuracy is too low. Move to an open area and try again.'
+                        );
+                    }
+
+                    latitudeInput.value = String(position.coords.latitude);
+                    longitudeInput.value = String(position.coords.longitude);
+                    accuracyInput.value = String(accuracy);
+
+                    const result = await fetch(verificationForm.action, {
+                        method: 'POST',
+                        body: new FormData(verificationForm),
+                        headers: {
+                            Accept: 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                        credentials: 'same-origin',
+                    });
+
+                    const payload = await result.json().catch(() => ({}));
+
+                    if (!result.ok || !payload.success) {
+                        throw new Error(
+                            payload.message ||
+                            Object.values(payload.errors || {}).flat()[0] ||
+                            'Your response could not be saved.'
+                        );
+                    }
+
+                    hazard.confirmations_count = Number(payload.confirmations_count || 0);
+                    hazard.disputes_count = Number(payload.disputes_count || 0);
+                    hazard.my_response = payload.my_response;
+
+                    verificationSummary.textContent =
+                        `Community responses: ${hazard.confirmations_count} confirmed · ${hazard.disputes_count} disputed`;
+
+                    const lockedNote = document.createElement('div');
+                    lockedNote.className = 'sr-verification-note sr-verification-locked';
+                    lockedNote.textContent = payload.my_response === 'confirm'
+                        ? 'You confirmed this hazard. Your response is final.'
+                        : 'You disputed this hazard. Your response is final.';
+
+                    verificationForm.replaceWith(lockedNote);
+
+                    // Refresh the marker data shortly after the immediate popup update.
+                    window.setTimeout(() => {
+                        if (!map._popup) {
+                            loadApprovedHazards();
+                        }
+                    }, 800);
+
+                } catch (error) {
+                    let message = error.message || 'Unable to submit your response. Please try again.';
+
+                    if (error.code === 1) {
+                        message = 'Location permission was denied. Enable location access to verify this hazard.';
+                    } else if (error.code === 2) {
+                        message = 'Your current location could not be determined. Please try again outdoors.';
+                    } else if (error.code === 3) {
+                        message = 'Location request timed out. Please try again.';
+                    }
+
+                    window.alert(message);
+                    submitButtons.forEach((button) => { button.disabled = false; });
+                }
+            });
+
+            container.appendChild(verificationForm);
+        } else if (hazard.authenticated && hazard.my_response) {
+            const submittedNote = document.createElement('div');
+            submittedNote.className = 'sr-verification-note sr-verification-locked';
+            submittedNote.textContent = hazard.my_response === 'confirm'
+                ? '✓ You have confirmed this hazard. Your response is final.'
+                : '⚠ You have disputed this hazard. Your response is final.';
+            container.appendChild(submittedNote);
+        } else if (hazard.authenticated && hazard.is_owner) {
+            const ownReportNote = document.createElement('small');
+            ownReportNote.className = 'sr-verification-note';
+            ownReportNote.textContent = 'You cannot verify your own report.';
+            container.appendChild(ownReportNote);
+        } else {
+            const signInLink = document.createElement('a');
+            signInLink.className = 'sr-verification-login';
+            signInLink.href = '/login';
+            signInLink.textContent = 'Sign in to verify this hazard';
+            container.appendChild(signInLink);
+        }
 
         if (!hazard.location_name?.trim()) {
             const key = `${latitude},${longitude}`;
@@ -334,6 +574,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     loadApprovedHazards();
+
+    // Keep community totals fresh for other visitors without interrupting an open popup.
+    window.setInterval(() => {
+        const popupIsOpen = map._popup && map.hasLayer(map._popup);
+
+        if (document.visibilityState === 'visible' && !popupIsOpen) {
+            loadApprovedHazards();
+        }
+    }, 30000);
 
     // ==========================================
     // MY LOCATION - BLUE GPS DOT
@@ -1269,23 +1518,35 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Start requested camera.
     async function startCameraStream(facingMode) {
-        return navigator.mediaDevices.getUserMedia({
-            audio: false,
+        const videoConstraints = {
+            width: { ideal: 1920 },
+            height: { ideal: 1080 },
+        };
 
-            video: {
-                facingMode: {
-                    ideal: facingMode,
+        try {
+            return await navigator.mediaDevices.getUserMedia({
+                audio: false,
+                video: {
+                    ...videoConstraints,
+                    facingMode: { exact: facingMode },
                 },
+            });
+        } catch (error) {
+            if (
+                error.name !== 'OverconstrainedError' &&
+                error.name !== 'ConstraintNotSatisfiedError'
+            ) {
+                throw error;
+            }
 
-                width: {
-                    ideal: 1920,
+            return navigator.mediaDevices.getUserMedia({
+                audio: false,
+                video: {
+                    ...videoConstraints,
+                    facingMode: { ideal: facingMode },
                 },
-
-                height: {
-                    ideal: 1080,
-                },
-            },
-        });
+            });
+        }
     }
 
     // Switch front/rear camera.
@@ -1445,26 +1706,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 </p>
 
                 <div class="sr-camera-actions">
-
-                    <button
-                        type="button"
-                        class="sr-camera-cancel"
-                        data-camera-close
-                        aria-label="Cancel camera"
-                        title="Cancel"
-                    >
-                        <svg
-                            viewBox="0 0 24 24"
-                            width="22"
-                            height="22"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                        >
-                            <path d="m18 6-12 12M6 6l12 12"/>
-                        </svg>
-                    </button>
 
                     <button
                         type="button"

@@ -4,7 +4,6 @@ namespace App\Models;
 
 use App\Notifications\SafeRouteEmailVerificationNotification;
 use App\Notifications\SafeRoutePasswordResetNotification;
-use Database\Factories\UserFactory;
 use Illuminate\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Auth\MustVerifyEmail as MustVerifyEmailContract;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -19,6 +18,7 @@ use Illuminate\Notifications\Notifiable;
 class User extends Authenticatable implements MustVerifyEmailContract
 {
     public ?string $verification_url = null;
+
     public ?string $verification_code = null;
 
     use HasFactory, Notifiable, MustVerifyEmail;
@@ -51,9 +51,19 @@ class User extends Authenticatable implements MustVerifyEmailContract
         ));
     }
 
-    /**
-     * Get all hazard reports submitted by this user.
-     */
+    public function hazardVerifications(): HasMany
+    {
+        return $this->hasMany(HazardVerification::class);
+    }
+
+    public function hazardReportDeletionLogs(): HasMany
+    {
+        return $this->hasMany(
+            HazardReportDeletionLog::class,
+            'deleted_by'
+        );
+    }
+
     public function hazardReports(): HasMany
     {
         return $this->hasMany(HazardReport::class);
